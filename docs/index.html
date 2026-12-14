@@ -1,0 +1,680 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client import pre-flight</title>
+<style>
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#14181D;--card:#1C2128;--ink:#E7EAED;--ink2:#A3ADB8;--ink3:#78838F;--line:#2C343D;--late:#F0A63A;--hot:#EF6A5B;--ok:#6FB59A;--bar:#3A4550;--ui:DMS,system-ui,sans-serif;--mono:DMM,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--late);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+.top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.title{margin:0;font:700 clamp(26px,3.4vw,38px)/1.05 var(--ui);letter-spacing:-.015em}.title small{display:block;font:400 15px/1.4 var(--ui);color:var(--ink2);letter-spacing:0;margin-top:6px;max-width:46ch}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}.nums div b{display:block;font:500 30px/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nums div b.r{color:var(--late)}.nums div span{font-size:13px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}.card h2{margin:0 0 2px;font-size:20px;font-weight:700}.s{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}@media(max-width:960px){.cols{grid-template-columns:1fr}.page{padding:16px 14px 40px}}
+.cols>div{min-width:0}
+.tag{display:inline-block;font:700 11px/1 var(--mono);padding:3px 5px 2px;border-radius:3px;border:1px solid var(--ink3);color:var(--ink2);margin-right:6px;vertical-align:1px}.tag.stat{border-color:var(--hot);color:var(--hot)}.tag.urgent{border-color:var(--late);color:var(--late)}
+.tt{width:100%;border-collapse:collapse;font-size:14.5px}.tt th{text-align:left;font:500 12.5px var(--ui);color:var(--ink3);padding:6px 6px;border-bottom:1px solid var(--ink3)}.tt td{padding:8px 6px;border-bottom:1px solid var(--line)}.tt .n{text-align:right;font:400 13.5px var(--mono);font-variant-numeric:tabular-nums}.tt th.n{text-align:right;font-family:var(--ui)}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ink2);background:transparent}.btn.pri{background:var(--late);color:#1A1204;border-color:var(--late);font-weight:700}.btn:disabled{opacity:.5}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text],input[type=password],input[type=number],input[type=date]{color-scheme:dark;height:38px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:0 10px;min-width:0;flex:1 1 160px}
+.agentmsg{display:none;margin-top:8px;background:#3A1E1B;color:#F6C3BC;padding:8px 12px;border-radius:8px;font-size:14.5px}
+#steps{list-style:none;margin:10px 0 0;padding:0;color:var(--ink2);font-size:14px}#steps li{padding:2px 0 2px 16px;position:relative}#steps li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--late);border-radius:50%}
+details.conn{margin-top:10px;color:var(--ink2);font-size:14px}details.conn summary{cursor:pointer}details .row2{margin-top:8px}.small{font-size:13px;color:var(--ink3)}
+textarea{width:100%;height:80px;background:#12161A;border:1px solid var(--ink3);border-radius:8px;font:12px var(--mono);padding:8px;color:var(--ink)}
+
+.lede{max-width:72ch}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 0 4px;display:block}
+.scroll{max-height:480px;overflow:auto}
+pre.sheet{white-space:pre-wrap;font:12.5px/1.55 var(--mono);background:#12161A;border:1px solid var(--line);border-radius:8px;padding:12px;max-height:420px;overflow:auto;margin:0}
+.ql{margin:0;padding-left:20px}.ql li{margin:7px 0;font-size:14.5px}.ql .m{font:400 12px var(--mono);color:var(--ink3)}
+select{height:34px;background:#12161A;border:1px solid var(--ink3);border-radius:8px;color:var(--ink);padding:0 8px}
+.mode{font-size:13.5px;color:var(--ink2);margin-top:8px}
+textarea{height:110px}#notes{height:170px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+.cmp>div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#181D23}.cmp>div.win{border-color:var(--ok)}
+.cmp h3{margin:0 0 4px;font-size:14px;font-weight:500;color:var(--ink2)}.cmp b{display:block;font:500 30px/1.1 var(--mono);letter-spacing:-.03em}.cmp b.r{color:var(--hot)}.cmp b.g{color:var(--ok)}
+.cmp p{margin:4px 0 0;font-size:13.5px;color:var(--ink2)}.cmp ul{margin:8px 0 0;padding-left:16px;font-size:13px;color:var(--ink2)}.cmp li{margin:2px 0}
+.dec{border-top:1px solid var(--line);padding:10px 0}.dec:first-child{border-top:0;padding-top:2px}.dec b{font-weight:500}.dec q{display:block;font-size:13.5px;color:var(--ink2);margin-top:3px;quotes:none}.dec .ln{font:500 12px var(--mono);color:var(--late);margin-right:8px}
+.fx{border-top:1px solid var(--line);padding:9px 0}.fx:first-child{border-top:0}.fx summary{cursor:pointer;font-weight:500}.fx summary span{font:500 13px var(--mono);color:var(--late);margin-left:6px}.fx p{margin:4px 0 6px;font-size:13.5px;color:var(--ink2)}.fx ul{margin:0;padding-left:18px;font-size:13.5px}.fx li{margin:3px 0}
+.st{font:500 11.5px var(--mono);padding:2px 6px;border-radius:4px;border:1px solid var(--ink3);color:var(--ink2);white-space:nowrap}.st.ready{border-color:var(--ok);color:var(--ok)}.st.fix,.st.decision{border-color:var(--late);color:var(--late)}.st.held{border-color:var(--ink3)}
+.gate{font-size:15px;margin:0 0 12px}
+</style></head><body><div class="page">
+<div class="top"><h1 class="title">Client import pre-flight<small class="lede">For the implementation lead launching a branded client app at a wealth management firm. Give it the firm's CRM export, its portfolio-system export, the advisor roster and your kickoff notes. Code checks every contact and links what it can by name; the agent reads the notes and makes the calls code can't. You get the invite waves, the import file and a fix list for the firm, before a single client gets an invite.</small></h1><div class="nums" id="nums"></div></div>
+<div class="cols"><div>
+ <div class="card"><h2>Before the invites go out</h2><p class="s" id="gatesub"></p>
+  <div class="cmp" id="cmp"></div></div>
+ <div class="card"><h2>Applied from the kickoff notes</h2><p class="s">Each decision cites the note line it rests on, and the line has to name the household or advisor. Anything else is dropped.</p><div id="decs"></div></div>
+ <div class="card"><h2>Advisor desktops</h2><p class="s">Where each household lands. Set these up before any client gets an invite.</p><table class="tt" id="desk"></table></div>
+ <div class="card"><h2>Fix list for the firm</h2><p class="s">One group per kind of fix, so ops can work down it. Download it as a sheet to send.</p><div id="fixes"></div>
+  <div class="row2" style="margin-top:10px"><button class="btn" id="dlfix">Download fix list</button></div></div>
+ <div class="card"><h2>Households</h2><div class="row2" style="margin-bottom:8px"><select id="hfilter" aria-label="Show households"><option value="open">Need a fix or decision</option><option value="all">All client households</option><option value="ready">Ready</option><option value="held">Held</option></select></div>
+  <div class="scroll"><table class="tt" id="hh"></table></div></div>
+ </div><div>
+ <div class="card"><h2>Firm data</h2><p class="s">CRM: one row per contact with first and last name, household, type, email, mobile, advisor and birth year. Portfolio: one row per account with household id and name, registration, rep code and value. Roster: advisor, email, rep code, status.</p>
+  <div class="row2"><input type="text" id="firm" placeholder="Firm name" aria-label="Firm name"><input type="date" id="asof" aria-label="As of" style="flex:0 1 150px"></div>
+  <label class="lbl" for="crm">CRM contacts CSV</label><textarea id="crm" spellcheck="false"></textarea><input type="file" id="fcrm" accept=".csv,text/csv" aria-label="Upload a CRM contacts CSV" style="margin-top:4px">
+  <label class="lbl" for="port">Portfolio accounts CSV</label><textarea id="port" spellcheck="false"></textarea><input type="file" id="fport" accept=".csv,text/csv" aria-label="Upload a portfolio accounts CSV" style="margin-top:4px">
+  <label class="lbl" for="adv">Advisor roster CSV</label><textarea id="adv" spellcheck="false" style="height:80px"></textarea>
+  <label class="lbl" for="notes">Kickoff notes, one per line</label><textarea id="notes"></textarea>
+  <div class="row2" style="margin-top:8px"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="run">Run the check</button><button class="btn" id="reset">Use the sample</button></div>
+  <div class="agentmsg" id="amsg"></div><p class="mode" id="mode"></p><ul id="steps"></ul>
+  <details class="conn"><summary>Connect an agent backend</summary><div class="row2"><input type="text" id="apiurl" placeholder="https://your-worker.workers.dev" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details></div>
+ <div class="card"><h2>Email to the firm</h2><p class="s">A draft for the firm's contact, to go with the fix list. Nothing is sent.</p><pre class="sheet" id="email"></pre><div class="row2" style="margin-top:8px"><button class="btn" id="cpemail">Copy</button></div></div>
+ <div class="card"><h2>Questions for the firm</h2><ol class="ql" id="qs"></ol></div>
+ <div class="card"><h2>Import file and plan</h2><p class="s">The import file holds only ready clients, wave by wave, each with the portfolio household id to link. The plan is plain text for your own notes.</p>
+  <div class="row2"><button class="btn" id="dlimp">Download import file</button><button class="btn" id="dlplan">Download plan</button><button class="btn" id="cpplan">Copy plan</button></div></div>
+ <div class="card"><h2>Checks</h2><p class="s">What the agent proposed that didn't hold up against the data or the notes, and anything odd in the files.</p><div id="rej"></div></div>
+ </div></div>
+<script src="config.js"></script>
+<script>
+const SAMPLE=(function(){const module={exports:{}};const exports=module.exports;'use strict';
+// A made-up RIA, Kestrel Bay Wealth: CRM export, portfolio-system export, advisor roster and the implementation lead's
+// kickoff notes. No real people, firms or client data; every email uses a reserved example domain. demo/ holds the same files.
+module.exports.FIRM = "Kestrel Bay Wealth";
+module.exports.AS_OF = "2026-12-14";
+module.exports.CRM = "Contact ID,First Name,Last Name,Household,Household Role,Contact Type,Email,Mobile,Advisor,Birth Year\nC-1001,James,Okafor,\"The Okafor Family\",Head,Client,james.okafor@example.com,(684) 555-8964,Priya Raman,1976\nC-1002,Ada,Okafor,\"The Okafor Family\",Spouse,Client,james.okafor@example.com,(592) 555-9268,Priya Raman,1957\nC-1003,Omar,Haddad,\"Haddad Household\",Head,Client,omar.haddad@example.org,(785) 555-9880,Tom Becker,1970\nC-1004,Leila,Haddad,\"Haddad Household\",Spouse,Client,omar.haddad@example.org,(682) 555-4905,Tom Becker,1969\nC-1005,Noah,Haddad,\"Haddad Household\",Dependent,Client,noah.haddad@example.net,,Tom Becker,2011\nC-1006,Daniel,Sullivan,\"Sullivan, Daniel & Claire\",Head,Client,daniel.sullivan@example.org,(622) 555-8199,Marcus Hale,1977\nC-1007,Claire,Sullivan,\"Sullivan, Daniel & Claire\",Spouse,Client,claire.sullivan@example.org,(786) 555-6925,Marcus Hale,1967\nC-1008,Dan,Sullivan,\"Sullivan, Daniel & Claire\",Head,Client,daniel.sullivan@example.org,,Marcus Hale,1977\nC-1009,Luc,Moreau,\"The Moreau Family\",Head,Client,luc.moreau@example.net,(509) 555-3013,Lena Ortiz,1967\nC-1010,Katherine,Moreau,\"The Moreau Family\",Spouse,Client,luc.moreau@example.net,(643) 555-9152,Lena Ortiz,1954\nC-1011,Ruby,Moreau,\"The Moreau Family\",Dependent,Client,ruby.moreau@example.org,(711) 555-1643,Lena Ortiz,2000\nC-1012,Kate,Moreau,\"The Moreau Family\",Spouse,Client,luc.moreau@example.net,,Lena Ortiz,1954\nC-1013,Stefan,Fischer,\"Fischer Household\",Head,Client,stefan.fischer@example.net,(743) 555-4185,Priya Raman,1976\nC-1014,Greta,Fischer,\"Fischer Household\",Spouse,Client,stefan.fischer@example.net,(611) 555-7513,Priya Raman,1968\nC-1015,Grant,Albright,\"Albright, Grant & Joan\",Head,Client,grant.albright@example.org,,Tom Becker,1960\nC-1016,Joan,Albright,\"Albright, Grant & Joan\",Spouse,Client,joan.albright@example.org,(596) 555-2904,Tom Becker,1977\nC-1017,Leo,Albright,\"Albright, Grant & Joan\",Dependent,Client,,,Tom Becker,2015\nC-1018,Paolo,Benedetti,\"The Benedetti Family\",Head,Client,paolo.benedetti@example.com,(535) 555-5601,Dana Whitfield,1972\nC-1019,Lucia,Benedetti,\"The Benedetti Family\",Spouse,Client,lucia.benedetti@example.com,(684) 555-8621,Dana Whitfield,1960\nC-1020,Reid,Carrow,\"Carrow Household\",Head,Client,returns@millbrook-cpa.example,(705) 555-8934,Marcus Hale,1960\nC-1021,Mateo,Delgado,\"Delgado, Mateo & Rosa\",Head,Client,mateo.delgado@example.net,(692) 555-4822,Lena Ortiz,1958\nC-1022,Rosa,Delgado,\"Delgado, Mateo & Rosa\",Spouse,Client,rosa.delgado@example.org,(746) 555-9204,Lena Ortiz,1952\nC-1023,Curtis,Ellison,\"The Ellison Family\",Head,Client,,(796) 555-9769,Tom Becker,1959\nC-1024,Mara,Ellison,\"The Ellison Family\",Spouse,Client,mara.ellison@example.net,(730) 555-6209,Tom Becker,1973\nC-1025,Finn,Ellison,\"The Ellison Family\",Dependent,Client,finn.ellison@example.org,,Tom Becker,2013\nC-1026,Ian,Forsyth,\"Forsyth Household\",Head,Client,ian.forsyth@example.net,(700) 555-1755,Priya Raman,1969\nC-1027,Heather,Forsyth,\"Forsyth Household\",Spouse,Client,heather.forsyth@example.net,(510) 555-7612,Priya Raman,1971\nC-1028,Theo,Forsyth,\"Forsyth Household\",Dependent,Client,theo.forsyth@example.com,(595) 555-9940,Priya Raman,2001\nC-1029,Neil,Garrity,\"Garrity, Neil & Bridget\",Head,Client,neil.garrity@example,(523) 555-2895,Tom Becker,1958\nC-1030,Bridget,Garrity,\"Garrity, Neil & Bridget\",Spouse,Client,bridget.garrity@example.net,(504) 555-6433,Tom Becker,1978\nC-1031,Anders,Halvorsen,\"The Halvorsen Family\",Head,Client,returns@millbrook-cpa.example,(651) 555-9749,Marcus Hale,1951\nC-1032,Karl,Iverson,\"Iverson Household\",Head,Client,karl.iverson@example.org,,Lena Ortiz,1967\nC-1033,Marta,Iverson,\"Iverson Household\",Spouse,Client,marta.iverson@example.net,(521) 555-7945,Lena Ortiz,1975\nC-1034,Noah,Iverson,\"Iverson Household\",Dependent,Client,,,Lena Ortiz,2011\nC-1035,Diego,Jaramillo,\"Jaramillo, Diego & Elena\",Head,Client,diego.jaramillo@example.net,(654) 555-7986,Priya Raman,1957\nC-1036,Elena,Jaramillo,\"Jaramillo, Diego & Elena\",Spouse,Client,elena.jaramillo@example.com,(692) 555-9382,Priya Raman,1977\nC-1037,Piotr,Kowalczyk,\"The Kowalczyk Family\",Head,Client,piotr.kowalczyk@example.net,(561) 555-4705,Tom Becker,1948\nC-1038,Agata,Kowalczyk,\"The Kowalczyk Family\",Spouse,Client,,(557) 555-2613,Tom Becker,1973\nC-1039,Andre,Lachance,\"Lachance Household\",Head,Client,andre.lachance@example.com,(505) 555-4988,Dana Whitfield,1954\nC-1040,Celine,Lachance,\"Lachance Household\",Spouse,Client,celine.lachance@example.org,(629) 555-9349,Dana Whitfield,1963\nC-1041,Sipho,Mbeki,\"Mbeki, Sipho & Naledi\",Head,Client,sipho.mbeki@example.com,,Marcus Hale,1954\nC-1042,Leo,Mbeki,\"Mbeki, Sipho & Naledi\",Dependent,Client,leo.mbeki@example.net,,Marcus Hale,2015\nC-1043,Lila,Mbeki,\"Mbeki, Sipho & Naledi\",Dependent,Client,lila.mbeki@example.org,(604) 555-3970,Marcus Hale,2002\nC-1044,Kenji,Nakamura,\"The Nakamura Family\",Head,Client,kenji.nakamura@example.net,(572) 555-9330,Lena Ortiz,1972\nC-1045,Yumi,Nakamura,\"The Nakamura Family\",Spouse,Client,yumi.nakamura@example.org,(719) 555-8489,Lena Ortiz,1965\nC-1046,Marek,Ostrowski,\"Ostrowski Household\",Head,Client,marek.ostrowski@example.com,(755) 555-4672,Tom Baker,1955\nC-1047,Zofia,Ostrowski,\"Ostrowski Household\",Spouse,Client,zofia.ostrowski@example.com,(526) 555-7111,Tom Baker,1954\nC-1048,Hugh,Pennington,\"Pennington, Hugh & Harriet\",Head,Client,hugh.pennington@example.org,(532) 555-2886,Priya Raman,1976\nC-1049,Harriet,Pennington,\"Pennington, Hugh & Harriet\",Spouse,Client,harriet.pennington@example.com,(558) 555-7293,Priya Raman,1961\nC-1050,Rafael,Quintero,\"The Quintero Family\",Head,Client,returns@millbrook-cpa.example,(780) 555-9209,Tom Becker,1971\nC-1051,Paloma,Quintero,\"The Quintero Family\",Spouse,Client,paloma.quintero@example.com,(752) 555-9011,Tom Becker,1965\nC-1052,Finn,Quintero,\"The Quintero Family\",Dependent,Client,,,Tom Becker,2013\nC-1053,Soren,Rasmussen,\"Rasmussen Household\",Head,Client,soren.rasmussen@example.com,,Marcus Hale,1976\nC-1054,Victor,Sandoval,\"Sandoval, Victor & Carmen\",Head,Client,victor.sandoval@example.com,(699) 555-2434,Lena Ortiz,1975\nC-1055,Carmen,Sandoval,\"Sandoval, Victor & Carmen\",Spouse,Client,carmen.sandoval@example.net,(611) 555-6785,Lena Ortiz,1961\nC-1056,Graham,Thornbury,\"The Thornbury Family\",Head,Client,,(654) 555-1802,Priya Raman,1971\nC-1057,Imogen,Thornbury,\"The Thornbury Family\",Spouse,Client,imogen.thornbury@example.net,(540) 555-6139,Priya Raman,1952\nC-1058,Leo,Thornbury,\"The Thornbury Family\",Dependent,Client,leo.thornbury@example.com,(590) 555-3866,Priya Raman,1997\nC-1059,Hiro,Ueda,\"Ueda Household\",Head,Client,hiro.ueda@example.org,(568) 555-8432,Tom Becker,1975\nC-1060,Aiko,Ueda,\"Ueda Household\",Spouse,Client,aiko.ueda@example.net,(724) 555-3269,Tom Becker,1977\nC-1061,Noah,Ueda,\"Ueda Household\",Dependent,Client,noah.ueda@example.org,,Tom Becker,2011\nC-1062,Wes,Vance,\"Vance, Wes & Dahlia\",Head,Client,wes.vance@example.org,(786) 555-5891,Dana Whitfield,1956\nC-1063,Dahlia,Vance,\"Vance, Wes & Dahlia\",Spouse,Client,dahlia..vance@example.com,(665) 555-6225,Dana Whitfield,1954\nC-1064,Alistair,Whitcombe,\"The Whitcombe Family\",Head,Client,alistair.whitcombe@example.org,,Marcus Hale,1957\nC-1065,Rowan,Yarrow,\"Yarrow Household\",Head,Client,rowan.yarrow@example.net,(660) 555-2680,Lena Ortiz,1974\nC-1066,Wren,Yarrow,\"Yarrow Household\",Spouse,Client,wren.yarrow@example.org,(789) 555-4357,Lena Ortiz,1954\nC-1067,Tomasz,Zielinski,\"Zielinski, Tomasz & Ewa\",Head,Client,tomasz.zielinski@example.com,(717) 555-4104,Tom Becker,1952\nC-1068,Ewa,Zielinski,\"Zielinski, Tomasz & Ewa\",Spouse,Client,ewa.zielinski@example.com,(680) 555-8202,Tom Becker,1968\nC-1069,Leo,Zielinski,\"Zielinski, Tomasz & Ewa\",Dependent,Client,,,Tom Becker,2015\nC-1070,Calvin,Abernathy,\"The Abernathy Family\",Head,Client,calvin.abernathy@example.net,(603) 555-3153,Priya Raman,1973\nC-1071,Nora,Abernathy,\"The Abernathy Family\",Spouse,Client,,(680) 555-2111,Priya Raman,1953\nC-1072,Brett,Bramwell,\"Bramwell Household\",Head,Client,brett.bramwell@example.net,(669) 555-2483,Tom Becker,1959\nC-1073,Tessa,Bramwell,\"Bramwell Household\",Spouse,Client,tessa.bramwell@example.net,(554) 555-2433,Tom Becker,1974\nC-1074,Sam,Bramwell,\"Bramwell Household\",Dependent,Client,sam.bramwell@example.org,(668) 555-1930,Tom Becker,1998\nC-1075,Emilio,Cardenas,\"Cardenas, Emilio & Lorena\",Head,Client,emilio.cardenas@example.com,(546) 555-4457,Marcus Hale,1959\nC-1076,Declan,Dunleavy,\"The Dunleavy Family\",Head,Client,declan.dunleavy@example.org,,Lena Ortiz,1966\nC-1077,Maeve,Dunleavy,\"The Dunleavy Family\",Spouse,Client,maeve.dunleavy@example.com,(648) 555-6385,Lena Ortiz,1959\nC-1078,Finn,Dunleavy,\"The Dunleavy Family\",Dependent,Client,finn.dunleavy@example.org,,Lena Ortiz,2013\nC-1079,Nils,Eriksen,\"Eriksen Household\",Head,Client,nils.eriksen@example.com,(750) 555-4561,Priya Raman,1958\nC-1080,Sigrid,Eriksen,\"Eriksen Household\",Spouse,Client,sigrid.eriksen@example.com,(790) 555-4789,Priya Raman,1970\nC-1081,Russell,Fairbanks,\"Fairbanks, Russell & Hazel\",Head,Client,russell.fairbanks@example.com,(661) 555-7486,Tom Becker,1959\nC-1082,Hazel,Fairbanks,\"Fairbanks, Russell & Hazel\",Spouse,Client,hazel.fairbanks@example.com,(699) 555-6909,Tom Becker,1978\nC-1083,Aaron,Goldfarb,\"The Goldfarb Family\",Head,Client,aaron.goldfarb@example.org,,Dana Whitfield,1959\nC-1084,Ruth,Goldfarb,\"The Goldfarb Family\",Spouse,Client,ruth.goldfarb@example.org,(754) 555-6922,Dana Whitfield,1973\nC-1085,Lyle,Hollis,\"Hollis Household\",Head,Client,lyle.hollis@example.net,(637) 555-3253,Marcus Hale,1961\nC-1086,Noah,Hollis,\"Hollis Household\",Dependent,Client,,,Marcus Hale,2011\nC-1087,Owen,Inglewood,\"Inglewood, Owen & Iris\",Head,Client,owen.inglewood@example.com,(749) 555-9510,Lena Ortiz,1970\nC-1088,Iris,Inglewood,\"Inglewood, Owen & Iris\",Spouse,Client,iris.inglewood@example.net,(542) 555-4263,Lena Ortiz,1952\nC-1089,Jonah,Inglewood,\"Inglewood, Owen & Iris\",Dependent,Client,jonah.inglewood@example.net,(682) 555-6227,Lena Ortiz,1999\nC-1090,Silas,Jessup,\"The Jessup Family\",Head,Client,silas.jessup@example.com,,Tom Becker,1976\nC-1091,Vera,Jessup,\"The Jessup Family\",Spouse,Client,vera.jessup@example.com,(768) 555-9973,Tom Becker,1952\nC-1092,Frank,Castellano,\"Castellano Household\",Head,Deceased,frank.castellano@example.com,(523) 555-4087,Dana Whitfield,1941\nC-1093,Maria,Castellano,\"Castellano Household\",Spouse,Client,maria.castellano@example.com,(684) 555-5021,Dana Whitfield,1945\nC-1094,Sean,Brennan,\"Brennan & Sons 401(k)\",Head,Client,sean@brennansons.example,(582) 555-5612,Tom Becker,1962\nC-1095,Kevin,Brennan,\"Brennan & Sons 401(k)\",Other,Client,kevin@brennansons.example,(628) 555-8370,Tom Becker,1966\nC-1096,Aoife,Brennan,\"Brennan & Sons 401(k)\",Other,Client,aoife@brennansons.example,(574) 555-9003,Tom Becker,1990\nC-1097,Raj,Patel,\"Patel, Raj & Meera\",Head,Client,raj.patel@example.com,(761) 555-8321,Tom Becker,1960\nC-1098,Meera,Patel,\"Patel, Raj & Meera\",Spouse,Client,meera.patel@example.net,(716) 555-1746,Tom Becker,1963\nC-1099,Vikram,Patel,\"Patel, Vikram\",Head,Client,vikram.patel@example.org,(611) 555-1261,Priya Raman,1979\nC-1100,Anh,Nguyen,\"Nguyen, Anh\",Head,Client,anh.nguyen@example.com,(697) 555-9377,Lena Ortiz,1971\nC-1101,Bao,Nguyen,\"Nguyen, Bao & Linh\",Head,Client,bao.nguyen@example.net,(561) 555-3072,Lena Ortiz,1958\nC-1102,Linh,Nguyen,\"Nguyen, Bao & Linh\",Spouse,Client,linh.nguyen@example.net,(736) 555-5091,Lena Ortiz,1961\nC-1103,Erik,Lindqvist,\"Lindqvist Household\",Head,Client,erik.lindqvist@example.com,(595) 555-9102,Marcus Hale,1955\nC-1104,Sofia,Lindqvist,\"Lindqvist Household\",Spouse,Client,sofia.lindqvist@example.com,(538) 555-9491,Marcus Hale,1957\nC-1105,Joao,Ferreira,\"Ferreira Household\",Head,Client,joao.ferreira@example.org,(655) 555-4111,Priya Raman,1984\nC-1106,Bianca,Ferreira,\"Ferreira Household\",Spouse,Client,bianca.ferreira@example.org,(602) 555-8592,Priya Raman,1986\nC-1107,Walter,Pruitt,\"Pruitt Household\",Head,Client,walter.pruitt@example.com,(559) 555-4783,Dana Whitfield,1944\nC-1108,June,Pruitt,\"Pruitt Household\",Spouse,Client,june.pruitt@example.com,(600) 555-1385,Dana Whitfield,1947\nC-1109,Chidi,Okonkwo,\"The Okonkwo Family\",Head,Client,chidi.okonkwo@example.net,(629) 555-4670,Dana Whitfield,1952\nC-1110,Nate,Ashby,\"Ashby Household\",Head,Prospect,nate.ashby@example.com,(523) 555-6309,Priya Raman,1988\nC-1111,Cora,Ashby,\"Ashby Household\",Spouse,Prospect,cora.ashby@example.com,(774) 555-9293,Priya Raman,1989\nC-1112,Daniel,Kim,\"Kim, Daniel\",Head,Prospect,daniel.kim@example.org,(659) 555-9938,Marcus Hale,1981\nC-1113,Bjorn,Larsen,\"Larsen Household\",Head,Prospect,bjorn.larsen@example.net,(705) 555-5233,Lena Ortiz,1975\nC-1114,Hanne,Larsen,\"Larsen Household\",Spouse,Prospect,,(790) 555-8438,Lena Ortiz,1977\nC-1115,Paul,Mercer,\"Mercer Household\",Head,Former Client,paul.mercer@example.com,(649) 555-3638,Tom Becker,1950\nC-1116,Anne,Mercer,\"Mercer Household\",Spouse,Former Client,anne.mercer@example.com,(502) 555-7048,Tom Becker,1952\nC-1117,Gail,Dorsey,\"Dorsey, Gail\",Head,Former Client,gail.dorsey@example.org,(704) 555-8780,Dana Whitfield,1949\n";
+module.exports.PORTFOLIO = "Account ID,Account Name,Household ID,Household Name,Registration,Rep Code,Market Value\nA-50001,\"Okafor Joint\",HH-1001,\"Okafor Household\",\"James Okafor & Ada Okafor JTWROS\",RR01,1346500\nA-50002,\"James IRA\",HH-1001,\"Okafor Household\",\"James Okafor IRA\",RR01,1348200\nA-50003,\"Haddad Joint\",HH-1002,\"Haddad Family\",\"Omar Haddad & Leila Haddad JTWROS\",TB02,269700\nA-50004,\"Omar IRA\",HH-1002,\"Haddad Family\",\"Omar Haddad IRA\",TB02,271400\nA-50005,\"Leila Roth\",HH-1002,\"Haddad Family\",\"Leila Haddad Roth IRA\",TB02,273100\nA-50006,\"Sullivan Joint\",HH-1003,\"Sullivan Household\",\"Daniel Sullivan & Claire Sullivan JTWROS\",MH04,246000\nA-50007,\"Daniel IRA\",HH-1003,\"Sullivan Household\",\"Daniel Sullivan IRA\",MH04,247700\nA-50008,\"Moreau Joint\",HH-1004,\"Moreau Family\",\"Luc Moreau & Katherine Moreau JTWROS\",LO05,709700\nA-50009,\"Luc IRA\",HH-1004,\"Moreau Family\",\"Luc Moreau IRA\",LO05,711400\nA-50010,\"Katherine Roth\",HH-1004,\"Moreau Family\",\"Katherine Moreau Roth IRA\",LO05,713100\nA-50011,\"Fischer Joint\",HH-1005,\"Fischer Household\",\"Stefan Fischer & Greta Fischer JTWROS\",RR01,447500\nA-50012,\"Stefan IRA\",HH-1005,\"Fischer Household\",\"Stefan Fischer IRA\",RR01,449200\nA-50013,\"Albright Joint\",HH-1006,\"Albright Family\",\"Grant Albright & Joan Albright JTWROS\",TB02,632300\nA-50014,\"Grant IRA\",HH-1006,\"Albright Family\",\"Grant Albright IRA\",TB02,634000\nA-50015,\"Joan Roth\",HH-1006,\"Albright Family\",\"Joan Albright Roth IRA\",TB02,635700\nA-50016,\"Benedetti Joint\",HH-1007,\"Benedetti Household\",\"Paolo Benedetti & Lucia Benedetti JTWROS\",DW03,320000\nA-50017,\"Paolo IRA\",HH-1007,\"Benedetti Household\",\"Paolo Benedetti IRA\",DW03,321700\nA-50018,\"Carrow Individual\",HH-1008,\"Carrow Family\",\"Reid Carrow Individual\",MH04,1563500\nA-50019,\"Reid IRA\",HH-1008,\"Carrow Family\",\"Reid Carrow IRA\",MH04,1565200\nA-50020,\"Delgado Joint\",HH-1009,\"Delgado Household\",\"Mateo Delgado & Rosa Delgado JTWROS\",MH04,242500\nA-50021,\"Mateo IRA\",HH-1009,\"Delgado Household\",\"Mateo Delgado IRA\",MH04,244200\nA-50022,\"Ellison Joint\",HH-1010,\"Ellison Family\",\"Curtis Ellison & Mara Ellison JTWROS\",TB02,363000\nA-50023,\"Curtis IRA\",HH-1010,\"Ellison Family\",\"Curtis Ellison IRA\",TB02,364700\nA-50024,\"Mara Roth\",HH-1010,\"Ellison Family\",\"Mara Ellison Roth IRA\",TB02,366400\nA-50025,\"Forsyth Joint\",HH-1011,\"Forsyth Household\",\"Ian Forsyth & Heather Forsyth JTWROS\",RR01,301500\nA-50026,\"Ian IRA\",HH-1011,\"Forsyth Household\",\"Ian Forsyth IRA\",RR01,303200\nA-50027,\"Garrity Joint\",HH-1012,\"Garrity Family\",\"Neil Garrity & Bridget Garrity JTWROS\",TB02,863700\nA-50028,\"Neil IRA\",HH-1012,\"Garrity Family\",\"Neil Garrity IRA\",TB02,865400\nA-50029,\"Bridget Roth\",HH-1012,\"Garrity Family\",\"Bridget Garrity Roth IRA\",TB02,867100\nA-50030,\"Halvorsen Individual\",HH-1013,\"Halvorsen Household\",\"Anders Halvorsen Individual\",MH04,263500\nA-50031,\"Anders IRA\",HH-1013,\"Halvorsen Household\",\"Anders Halvorsen IRA\",MH04,265200\nA-50032,\"Iverson Joint\",HH-1014,\"Iverson Family\",\"Karl Iverson & Marta Iverson JTWROS\",LO05,493700\nA-50033,\"Karl IRA\",HH-1014,\"Iverson Family\",\"Karl Iverson IRA\",LO05,495400\nA-50034,\"Marta Roth\",HH-1014,\"Iverson Family\",\"Marta Iverson Roth IRA\",LO05,497100\nA-50035,\"Jaramillo Joint\",HH-1015,\"Jaramillo Household\",\"Diego Jaramillo & Elena Jaramillo JTWROS\",RR01,414500\nA-50036,\"Diego IRA\",HH-1015,\"Jaramillo Household\",\"Diego Jaramillo IRA\",RR01,416200\nA-50037,\"Kowalczyk Joint\",HH-1016,\"Kowalczyk Family\",\"Piotr Kowalczyk & Agata Kowalczyk JTWROS\",TB02,644000\nA-50038,\"Piotr IRA\",HH-1016,\"Kowalczyk Family\",\"Piotr Kowalczyk IRA\",TB02,645700\nA-50039,\"Agata Roth\",HH-1016,\"Kowalczyk Family\",\"Agata Kowalczyk Roth IRA\",TB02,647400\nA-50040,\"Lachance Joint\",HH-1017,\"Lachance Household\",\"Andre Lachance & Celine Lachance JTWROS\",DW03,898000\nA-50041,\"Andre IRA\",HH-1017,\"Lachance Household\",\"Andre Lachance IRA\",DW03,899700\nA-50042,\"Mbeki Individual\",HH-1018,\"Mbeki Family\",\"Sipho Mbeki Individual\",MH04,398000\nA-50043,\"Sipho IRA\",HH-1018,\"Mbeki Family\",\"Sipho Mbeki IRA\",MH04,399700\nA-50044,\"Nakamura Joint\",HH-1019,\"Nakamura Household\",\"Kenji Nakamura & Yumi Nakamura JTWROS\",MH04,1725000\nA-50045,\"Kenji IRA\",HH-1019,\"Nakamura Household\",\"Kenji Nakamura IRA\",MH04,1726700\nA-50046,\"Ostrowski Joint\",HH-1020,\"Ostrowski Family\",\"Marek Ostrowski & Zofia Ostrowski JTWROS\",TB02,383300\nA-50047,\"Marek IRA\",HH-1020,\"Ostrowski Family\",\"Marek Ostrowski IRA\",TB02,385000\nA-50048,\"Zofia Roth\",HH-1020,\"Ostrowski Family\",\"Zofia Ostrowski Roth IRA\",TB02,386700\nA-50049,\"Pennington Joint\",HH-1021,\"Pennington Household\",\"Hugh Pennington & Harriet Pennington JTWROS\",RR01,1287500\nA-50050,\"Hugh IRA\",HH-1021,\"Pennington Household\",\"Hugh Pennington IRA\",RR01,1289200\nA-50051,\"Quintero Joint\",HH-1022,\"Quintero Family\",\"Rafael Quintero & Paloma Quintero JTWROS\",TB02,345000\nA-50052,\"Rafael IRA\",HH-1022,\"Quintero Family\",\"Rafael Quintero IRA\",TB02,346700\nA-50053,\"Paloma Roth\",HH-1022,\"Quintero Family\",\"Paloma Quintero Roth IRA\",TB02,348400\nA-50054,\"Rasmussen Individual\",HH-1023,\"Rasmussen Household\",\"Soren Rasmussen Individual\",MH04,677000\nA-50055,\"Soren IRA\",HH-1023,\"Rasmussen Household\",\"Soren Rasmussen IRA\",MH04,678700\nA-50056,\"Sandoval Joint\",HH-1024,\"Sandoval Family\",\"Victor Sandoval & Carmen Sandoval JTWROS\",LO05,95000\nA-50057,\"Victor IRA\",HH-1024,\"Sandoval Family\",\"Victor Sandoval IRA\",LO05,96700\nA-50058,\"Carmen Roth\",HH-1024,\"Sandoval Family\",\"Carmen Sandoval Roth IRA\",LO05,98400\nA-50059,\"Thornbury Joint\",HH-1025,\"Thornbury Household\",\"Graham Thornbury & Imogen Thornbury JTWROS\",RR01,931500\nA-50060,\"Graham IRA\",HH-1025,\"Thornbury Household\",\"Graham Thornbury IRA\",RR01,933200\nA-50061,\"Ueda Joint\",HH-1026,\"Ueda Family\",\"Hiro Ueda & Aiko Ueda JTWROS\",TB02,996300\nA-50062,\"Hiro IRA\",HH-1026,\"Ueda Family\",\"Hiro Ueda IRA\",TB02,998000\nA-50063,\"Aiko Roth\",HH-1026,\"Ueda Family\",\"Aiko Ueda Roth IRA\",TB02,999700\nA-50064,\"Vance Joint\",HH-1027,\"Vance Household\",\"Wes Vance & Dahlia Vance JTWROS\",DW03,1504500\nA-50065,\"Wes IRA\",HH-1027,\"Vance Household\",\"Wes Vance IRA\",DW03,1506200\nA-50066,\"Whitcombe Individual\",HH-1028,\"Whitcombe Family\",\"Alistair Whitcombe Individual\",MH04,416500\nA-50067,\"Alistair IRA\",HH-1028,\"Whitcombe Family\",\"Alistair Whitcombe IRA\",MH04,418200\nA-50068,\"Yarrow Joint\",HH-1029,\"Yarrow Household\",\"Rowan Yarrow & Wren Yarrow JTWROS\",MH04,1556000\nA-50069,\"Rowan IRA\",HH-1029,\"Yarrow Household\",\"Rowan Yarrow IRA\",MH04,1557700\nA-50070,\"Zielinski Joint\",HH-1030,\"Zielinski Family\",\"Tomasz Zielinski & Ewa Zielinski JTWROS\",TB02,373300\nA-50071,\"Tomasz IRA\",HH-1030,\"Zielinski Family\",\"Tomasz Zielinski IRA\",TB02,375000\nA-50072,\"Ewa Roth\",HH-1030,\"Zielinski Family\",\"Ewa Zielinski Roth IRA\",TB02,376700\nA-50073,\"Abernathy Joint\",HH-1031,\"Abernathy Household\",\"Calvin Abernathy & Nora Abernathy JTWROS\",RR01,1635500\nA-50074,\"Calvin IRA\",HH-1031,\"Abernathy Household\",\"Calvin Abernathy IRA\",RR01,1637200\nA-50075,\"Bramwell Joint\",HH-1032,\"Bramwell Family\",\"Brett Bramwell & Tessa Bramwell JTWROS\",TB02,383300\nA-50076,\"Brett IRA\",HH-1032,\"Bramwell Family\",\"Brett Bramwell IRA\",TB02,385000\nA-50077,\"Tessa Roth\",HH-1032,\"Bramwell Family\",\"Tessa Bramwell Roth IRA\",TB02,386700\nA-50078,\"Cardenas Individual\",HH-1033,\"Cardenas Household\",\"Emilio Cardenas Individual\",MH04,211000\nA-50079,\"Emilio IRA\",HH-1033,\"Cardenas Household\",\"Emilio Cardenas IRA\",MH04,212700\nA-50080,\"Dunleavy Joint\",HH-1034,\"Dunleavy Family\",\"Declan Dunleavy & Maeve Dunleavy JTWROS\",LO05,583700\nA-50081,\"Declan IRA\",HH-1034,\"Dunleavy Family\",\"Declan Dunleavy IRA\",LO05,585400\nA-50082,\"Maeve Roth\",HH-1034,\"Dunleavy Family\",\"Maeve Dunleavy Roth IRA\",LO05,587100\nA-50083,\"Eriksen Joint\",HH-1035,\"Eriksen Household\",\"Nils Eriksen & Sigrid Eriksen JTWROS\",RR01,547000\nA-50084,\"Nils IRA\",HH-1035,\"Eriksen Household\",\"Nils Eriksen IRA\",RR01,548700\nA-50085,\"Fairbanks Joint\",HH-1036,\"Fairbanks Family\",\"Russell Fairbanks & Hazel Fairbanks JTWROS\",TB02,504700\nA-50086,\"Russell IRA\",HH-1036,\"Fairbanks Family\",\"Russell Fairbanks IRA\",TB02,506400\nA-50087,\"Hazel Roth\",HH-1036,\"Fairbanks Family\",\"Hazel Fairbanks Roth IRA\",TB02,508100\nA-50088,\"Goldfarb Joint\",HH-1037,\"Goldfarb Household\",\"Aaron Goldfarb & Ruth Goldfarb JTWROS\",DW03,549000\nA-50089,\"Aaron IRA\",HH-1037,\"Goldfarb Household\",\"Aaron Goldfarb IRA\",DW03,550700\nA-50090,\"Hollis Individual\",HH-1038,\"Hollis Family\",\"Lyle Hollis Individual\",MH04,642500\nA-50091,\"Lyle IRA\",HH-1038,\"Hollis Family\",\"Lyle Hollis IRA\",MH04,644200\nA-50092,\"Inglewood Joint\",HH-1039,\"Inglewood Household\",\"Owen Inglewood & Iris Inglewood JTWROS\",MH04,1103500\nA-50093,\"Owen IRA\",HH-1039,\"Inglewood Household\",\"Owen Inglewood IRA\",MH04,1105200\nA-50094,\"Jessup Joint\",HH-1040,\"Jessup Family\",\"Silas Jessup & Vera Jessup JTWROS\",TB02,282300\nA-50095,\"Silas IRA\",HH-1040,\"Jessup Family\",\"Silas Jessup IRA\",TB02,284000\nA-50096,\"Vera Roth\",HH-1040,\"Jessup Family\",\"Vera Jessup Roth IRA\",TB02,285700\nA-50097,\"Castellano Joint\",HH-1041,\"Castellano Household\",\"Frank Castellano & Maria Castellano JTWROS\",DW03,1070000\nA-50098,\"Estate\",HH-1041,\"Castellano Household\",\"Estate of Frank Castellano\",DW03,1071700\nA-50099,\"401k Plan\",HH-1042,\"Brennan & Sons 401k Plan\",\"Brennan & Sons Inc 401(k) Plan\",TB02,3870000\nA-50100,\"Family Trust\",HH-1043,\"Patel Family\",\"Patel Family Revocable Trust\",TB02,2205000\nA-50101,\"Joint\",HH-1043,\"Patel Family\",\"Patel Joint Brokerage\",TB02,2206700\nA-50102,\"Roth IRA\",HH-1044,\"Patel Household\",\"V. Patel Roth IRA\",RR01,480000\nA-50103,\"Individual\",HH-1044,\"Patel Household\",\"V. Patel Individual\",RR01,481700\nA-50104,\"IRA\",HH-1045,\"Nguyen Household\",\"Nguyen IRA\",LO05,710000\nA-50105,\"Trust\",HH-1046,\"Nguyen Family\",\"Nguyen Family Trust\",LO05,1130000\nA-50106,\"Joint\",HH-1046,\"Nguyen Family\",\"Nguyen Joint\",LO05,1131700\nA-50107,\"Holdings LLC\",HH-1047,\"LQ Family Holdings\",\"LQ Family Holdings LLC\",MH04,2660000\nA-50108,\"Holdings Trust\",HH-1047,\"LQ Family Holdings\",\"LQ Family Holdings Trust\",MH04,2661700\nA-50109,\"Joint\",HH-1048,\"Pruitt Household\",\"Walter Pruitt & June Pruitt JTWROS\",DW03,915000\nA-50110,\"June IRA\",HH-1048,\"Pruitt Household\",\"June Pruitt IRA\",DW03,916700\nA-50111,\"Trust\",HH-1049,\"Okonkwo Family\",\"Chidi Okonkwo Trust\",DW03,1290000\n";
+module.exports.ADVISORS = "Advisor,Email,Rep Code,Status\nPriya Raman,priya.raman@kestrelbay.example,RR01,Active\nTom Becker,tom.becker@kestrelbay.example,TB02,Active\nDana Whitfield,dana.whitfield@kestrelbay.example,DW03,Leaving Dec 31\nMarcus Hale,marcus.hale@kestrelbay.example,MH04,Active\nLena Ortiz,lena.ortiz@kestrelbay.example,LO05,Active\n";
+module.exports.NOTES = "Kickoff call with Erin Walsh (COO) on Dec 9. Goal: first client invites go out the week of Jan 11.\nPriya Raman and Tom Becker asked to go first. Pilot with their clients before anyone else.\nDana Whitfield retires Dec 31. Her whole book moves to Marcus Hale on Jan 1.\nWhere Redtail and Orion disagree on the advisor, trust the Orion rep code. Ops keeps Orion current and Redtail lags.\nThe Castellano family is settling Frank's estate. Hold them until the estate closes, probably spring.\nThere are two Patel households: Raj and Meera Patel are Tom's clients, Vikram Patel is Priya's.\nThe Lindqvist accounts sit under \"LQ Family Holdings\" in Orion, not under their name.\nDo not invite anyone at Brennan & Sons. That is a company 401(k) plan we advise, not a wealth client.\nSome couples share one email. Erin wants each spouse to have their own login when we can get a second address.\nA few clients have their CPA's email in Redtail by mistake. Ops will fix those if we send a list.\nErin wants every advisor desktop set up before any client gets an invite.\nOps can send corrected records back by Jan 4.\n";
+// A stored agent reading of the sample notes, shown when no model key is set. It goes through the same checks as a live run.
+module.exports.READING = {
+  "advisor_source": { "source": "portfolio", "line": 4 },
+  "reassign": [{ "from_advisor": "Dana Whitfield", "to_advisor": "Marcus Hale", "line": 3 }],
+  "holds": [
+    { "household": "Castellano Household", "reason": "Frank's estate is being settled. Hold until it closes.", "line": 5 },
+    { "household": "Brennan & Sons 401(k)", "reason": "Company 401(k) plan the firm advises, not a wealth client.", "line": 8 }
+  ],
+  "resolutions": [
+    { "household": "Patel, Raj & Meera", "portfolio_id": "HH-1043", "line": 6 },
+    { "household": "Patel, Vikram", "portfolio_id": "HH-1044", "line": 6 },
+    { "household": "Lindqvist Household", "portfolio_id": "HH-1047", "line": 7 }
+  ],
+  "pilot_advisors": [{ "advisor": "Priya Raman", "line": 2 }, { "advisor": "Tom Becker", "line": 2 }],
+  "questions": [
+    { "question": "Which Orion household belongs to Anh Nguyen and which to Bao and Linh Nguyen, HH-1045 Nguyen Household or HH-1046 Nguyen Family? Both carry Lena Ortiz's rep code, so the names alone can't settle it." },
+    { "question": "Do Joao and Bianca Ferreira hold assets in Orion under another name, or are they planning-only clients who should get the app without a portfolio screen?" },
+    { "question": "Can ops send a second email for each spouse who shares one, along with the other fixes due Jan 4?", "lines": [9, 12] },
+    { "question": "Should the Ashby, Kim and Larsen prospects get the app later through the prospect flow, or stay out of this launch?" }
+  ],
+  "summary": "Priya Raman's and Tom Becker's ready clients can go first, as Erin asked. Dana Whitfield's households move to Marcus Hale, the Orion rep code settles advisor conflicts, the Castellano and Brennan & Sons households are held, and the notes link three households the names alone could not. The two Nguyen households and the Ferreiras need an answer from the firm.",
+  "email_intro": "Thanks for the kickoff notes. I checked your Redtail and Orion exports against them before we import anyone, so the first invites can go out the week of Jan 11."
+};
+
+;return module.exports})();
+const DOMAIN=(function(){const module={exports:{}};const exports=module.exports;const require=function(){return SAMPLE};'use strict';
+// Client import pre-flight for a white-label client app at a wealth management firm (RIA).
+// Input: the firm's CRM contact export, its portfolio-system account export, the advisor roster, and the
+// implementation lead's kickoff notes. This file does every check and every number: who can get an app invite,
+// which portfolio household each CRM household links to, which advisor desktop each household lands on, the fix list
+// for the firm, the invite waves, and the import file. The model only reads the notes and proposes decisions;
+// nothing it proposes is applied without passing validate().
+
+const S = require('./sample');
+
+const clean = (s, n) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, n || 120);
+const key = s => clean(s).toLowerCase().replace(/[^a-z0-9]/g, '');
+const MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const dlabel = iso => MON[+iso.slice(5, 7) - 1] + ' ' + (+iso.slice(8, 10));
+function dateOf(v) {
+  v = clean(v); const m = v.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (!m) return null;
+  const x = new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])); return x.getUTCMonth() === +m[2] - 1 ? x.toISOString().slice(0, 10) : null;
+}
+function money(n) {
+  n = Math.round(+n || 0);
+  if (n >= 1e6) return '$' + String(Math.round(n / 1e4) / 100) + 'M';
+  if (n >= 1e3) return '$' + Math.round(n / 1e3) + 'K';
+  return '$' + n;
+}
+const amountOf = v => { const t = clean(v).replace(/[$,\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(t) ? Math.round(+t) : null; };
+const plural = (n, a, b) => n + ' ' + (n === 1 ? a : (b || a + 's'));
+
+// Common nicknames, so "Jim Sullivan" and "James Sullivan" in one household read as one person.
+const NICK = { jim: 'james', jimmy: 'james', bob: 'robert', rob: 'robert', bill: 'william', will: 'william', liz: 'elizabeth', beth: 'elizabeth', kate: 'katherine', katie: 'katherine', kathy: 'katherine', mike: 'michael', tom: 'thomas', dan: 'daniel', danny: 'daniel', dave: 'david', chris: 'christopher', jen: 'jennifer', jenny: 'jennifer', joe: 'joseph', steve: 'steven', sue: 'susan', pat: 'patricia', meg: 'margaret', peggy: 'margaret', rich: 'richard', dick: 'richard', tony: 'anthony', andy: 'andrew', ed: 'edward', ted: 'edward' };
+const firstKey = f => { const k = key(f); return NICK[k] || k; };
+// Words that say nothing about who a household is.
+const STOP = new Set(['the', 'and', 'household', 'family', 'hh', 'trust', 'revocable', 'irrevocable', 'living', 'plan', 'inc', 'llc', 'lp', 'jtwros', 'joint', 'jt', 'ira', 'roth', 'sep', 'individual', 'brokerage', 'account', 'acct', 'estate', 'of', 'holdings', 'tod', 'ten', 'com', 'ttee', 'trustee', 'dtd', 'ua', 'fbo', 'co', 'group']);
+const words = s => clean(s, 300).toLowerCase().replace(/[^a-z0-9 ]/g, ' ').split(' ').filter(w => w.length >= 2 && !/\d/.test(w) && !STOP.has(w));
+const EMAIL = /^[^\s@.]+(\.[^\s@.]+)*@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}$/i;
+
+function splitCSV(text) {
+  text = String(text || '').replace(/^﻿/, ''); const first = text.split(/\r?\n/)[0] || '';
+  const cnt = c => first.split(c).length - 1; const d = [',', '\t', '|', ';'].sort((a, b) => cnt(b) - cnt(a))[0];
+  const rows = []; let row = [], cur = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { cur += '"'; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true; else if (c === d) { row.push(cur); cur = ''; }
+    else if (c === '\n' || c === '\r') { if (c === '\r' && text[i + 1] === '\n') i++; row.push(cur); cur = ''; if (row.some(x => x.trim())) rows.push(row); row = []; if (rows.length > 20001) break; }
+    else cur += c;
+  }
+  row.push(cur); if (row.some(x => x.trim())) rows.push(row);
+  return rows;
+}
+function columns(header, want) {
+  const h = header.map(x => clean(x).toLowerCase()); const idx = {}; const used = new Set();
+  for (const [name, res, required] of want) {
+    let f = -1; for (const re of res) { f = h.findIndex((x, i) => !used.has(i) && re.test(x)); if (f >= 0) break; }
+    if (f >= 0) { idx[name] = f; used.add(f); } else if (required) idx[name] = -1;
+  }
+  return { idx, headers: header.map(x => clean(x)), missing: Object.keys(idx).filter(k => idx[k] === -1) };
+}
+const CRM_COLS = [['id', [/contact ?id|^id$|record/], 0], ['first', [/first/], 1], ['last', [/last|surname/], 1], ['household', [/household|family|^hh/], 1], ['role', [/role|relationship/], 0],
+  ['type', [/type|status|category|stage/], 0], ['email', [/e-?mail/], 1], ['mobile', [/mobile|cell|phone/], 0], ['advisor', [/advisor|servicing|owner|rep(?! ?code)/], 1], ['birth', [/birth|dob/], 0]];
+const PORT_COLS = [['account', [/account ?(id|number|#)|^acct/], 0], ['hhId', [/household ?id|hh ?id|group ?id/], 1], ['hhName', [/household ?name|^household$|group ?name/], 1],
+  ['reg', [/registration|title|owner|account ?name/], 0], ['rep', [/rep|advisor/], 1], ['value', [/market ?value|value|balance|aum/], 0]];
+const ADV_COLS = [['name', [/advisor|^name/], 1], ['email', [/e-?mail/], 0], ['rep', [/rep|code/], 1], ['status', [/status|active/], 0]];
+
+const ISSUE = {
+  not_client: { label: 'Not a current client', kind: 'excluded' },
+  minor: { label: 'Under 18', kind: 'excluded' },
+  duplicate: { label: 'Duplicate contact', kind: 'excluded' },
+  no_email: { label: 'No email', kind: 'blocked' },
+  bad_email: { label: 'Email is not valid', kind: 'blocked' },
+  shared_email_household: { label: 'Shares an email with another person in the household', kind: 'blocked' },
+  shared_email_other: { label: 'Email also used in another household', kind: 'blocked' },
+  no_mobile: { label: 'No mobile number', kind: 'warn' },
+  advisor_unknown: { label: 'CRM advisor is not on the roster', kind: 'review' },
+  advisor_mismatch: { label: 'CRM and portfolio system name different advisors', kind: 'review' },
+  advisor_leaving: { label: 'Advisor is leaving', kind: 'review' },
+  ambiguous_portfolio: { label: 'More than one portfolio household could match', kind: 'review' },
+  no_portfolio: { label: 'No portfolio household found', kind: 'review' },
+};
+
+// Reads the four inputs. An empty body means the sample firm.
+function prepare(body) {
+  body = body || {};
+  const same = (a, b) => String(a || '').replace(/\r/g, '').trim() === String(b).trim();
+  const isSample = (!clean(body.crm) && !clean(body.portfolio)) || (same(body.crm, S.CRM) && same(body.portfolio, S.PORTFOLIO) && (!clean(body.advisors) || same(body.advisors, S.ADVISORS)) && (!clean(body.notes) || same(body.notes, S.NOTES)));
+  const crmText = isSample ? S.CRM : String(body.crm || ''), portText = isSample ? S.PORTFOLIO : String(body.portfolio || '');
+  const advText = isSample && !clean(body.advisors) ? S.ADVISORS : String(body.advisors || '');
+  const notesText = isSample && !clean(body.notes) ? S.NOTES : String(body.notes || '');
+  if (!clean(crmText)) return { error: 'Add the CRM contact export.' };
+  if (!clean(portText)) return { error: 'Add the portfolio account export (Orion, Addepar, Black Diamond or similar).' };
+  const problems = [];
+
+  const cr = splitCSV(crmText); if (cr.length < 2) return { error: 'The CRM export needs a header row and at least one contact.' };
+  const cc = columns(cr[0], CRM_COLS);
+  if (cc.missing.length) return { error: 'The CRM export is missing these columns: ' + cc.missing.join(', ') + '. Found: ' + cc.headers.join(', ') + '.' };
+  const contacts = []; const ids = new Set();
+  cr.slice(1).forEach((r, i) => {
+    const g = k => cc.idx[k] >= 0 && cc.idx[k] !== undefined ? clean(r[cc.idx[k]]) : '';
+    const first = g('first'), last = g('last'), hh = g('household') || (last ? last + ' (no household)' : '');
+    if (!first || !last) { if (problems.length < 20) problems.push('CRM row ' + (i + 2) + ' skipped: needs a first and last name.'); return; }
+    let id = g('id') || 'row-' + (i + 2); if (ids.has(id)) id = id + '-' + (i + 2); ids.add(id);
+    const by = parseInt(g('birth').slice(-4), 10);
+    contacts.push({ id, first, last, name: first + ' ' + last, household: hh, role: g('role') || '', type: g('type') || 'Client', email: g('email').toLowerCase(), mobile: g('mobile'), advisor: g('advisor'), birthYear: by > 1890 && by < 2100 ? by : null, row: i + 2 });
+  });
+  if (!contacts.length) return { error: 'No usable contacts in the CRM export.' };
+
+  const pr = splitCSV(portText); if (pr.length < 2) return { error: 'The portfolio export needs a header row and at least one account.' };
+  const pc = columns(pr[0], PORT_COLS);
+  if (pc.missing.length) return { error: 'The portfolio export is missing these columns: ' + pc.missing.join(', ') + '. Found: ' + pc.headers.join(', ') + '.' };
+  const accounts = [];
+  pr.slice(1).forEach((r, i) => {
+    const g = k => pc.idx[k] >= 0 && pc.idx[k] !== undefined ? clean(r[pc.idx[k]], 200) : '';
+    if (!g('hhId') && !g('hhName')) { if (problems.length < 20) problems.push('Portfolio row ' + (i + 2) + ' skipped: no household.'); return; }
+    accounts.push({ account: g('account') || 'row-' + (i + 2), hhId: g('hhId') || g('hhName'), hhName: g('hhName') || g('hhId'), reg: g('reg'), rep: g('rep').toUpperCase(), value: amountOf(g('value')) || 0 });
+  });
+  if (!accounts.length) return { error: 'No usable accounts in the portfolio export.' };
+
+  const advisors = [];
+  if (clean(advText)) {
+    const ar = splitCSV(advText); const ac = ar.length ? columns(ar[0], ADV_COLS) : { missing: ['name'] };
+    if (ar.length < 2 || ac.missing.length) return { error: 'The advisor roster needs Advisor and Rep Code columns. Found: ' + (ac.headers || []).join(', ') + '.' };
+    ar.slice(1).forEach(r => { const g = k => ac.idx[k] >= 0 && ac.idx[k] !== undefined ? clean(r[ac.idx[k]]) : ''; if (g('name')) advisors.push({ name: g('name'), email: g('email'), rep: g('rep').toUpperCase(), status: g('status') || 'Active', leaving: /leav|retir|depart|inactive|terminat/i.test(g('status')) }); });
+  } else {
+    // No roster: use CRM advisor names, and leave rep codes unmatched.
+    [...new Set(contacts.map(c => c.advisor).filter(Boolean))].forEach(n => advisors.push({ name: n, email: '', rep: '', status: 'Active', leaving: false }));
+    problems.push('No advisor roster was given, so advisor names come from the CRM and rep codes cannot be checked.');
+  }
+
+  const asOf = dateOf(body.asOf) || (isSample ? S.AS_OF : new Date().toISOString().slice(0, 10));
+  const lines = String(notesText).split(/\r?\n/).map(x => clean(x, 400)).filter(Boolean).slice(0, 60).map((text, i) => ({ line: i + 1, text }));
+  const ctx = { contacts, accounts, advisors, lines, asOf, firm: clean(body.firm, 60) || (isSample ? S.FIRM : 'this firm'), problems, isSample };
+  analyze(ctx);
+  return { ctx };
+}
+
+// Everything that does not depend on the notes: households, portfolio candidates, contact checks.
+function analyze(ctx) {
+  const pmap = new Map();
+  ctx.accounts.forEach(a => {
+    if (!pmap.has(a.hhId)) pmap.set(a.hhId, { id: a.hhId, name: a.hhName, accounts: [], value: 0, reps: {} });
+    const p = pmap.get(a.hhId); p.accounts.push(a); p.value += a.value; p.reps[a.rep] = (p.reps[a.rep] || 0) + a.value;
+  });
+  ctx.portfolios = [...pmap.values()].map(p => {
+    const rep = Object.keys(p.reps).sort((x, y) => p.reps[y] - p.reps[x])[0] || '';
+    const adv = ctx.advisors.find(a => a.rep && a.rep === rep);
+    return Object.assign(p, { rep, advisor: adv ? adv.name : '', words: new Set(words(p.name + ' ' + p.accounts.map(a => a.reg).join(' '))), core: words(p.name).sort().join(' ') });
+  });
+
+  const hmap = new Map();
+  ctx.contacts.forEach(c => { const k = key(c.household); if (!hmap.has(k)) hmap.set(k, { id: c.household, members: [] }); hmap.get(k).members.push(c); });
+  ctx.households = [...hmap.values()];
+  const ageOf = c => c.birthYear ? +ctx.asOf.slice(0, 4) - c.birthYear : null;
+
+  // Contact checks, household by household.
+  ctx.households.forEach(h => {
+    const firsts = new Set(h.members.map(c => firstKey(c.first)));
+    h.isClient = h.members.some(c => /client|active/i.test(c.type) && !/former|prospect|past|closed|lost/i.test(c.type));
+    h.crmAdvisorName = mode(h.members.map(c => c.advisor).filter(Boolean)) || '';
+    h.core = words(h.id).filter(w => !firsts.has(firstKey(w))).sort().join(' ');
+    h.words = new Set((h.core ? h.core.split(' ') : []).concat(h.members.map(c => key(c.last))));
+    h.members.forEach(c => { c.issues = []; c.hh = h; });
+    h.members.forEach(c => {
+      if (!/client|active/i.test(c.type) || /former|prospect|past|closed|lost|deceased/i.test(c.type)) c.issues.push('not_client');
+      const age = ageOf(c); if (age != null && age < 18) c.issues.push('minor');
+    });
+    // Duplicates: same person twice in a household (nicknames count).
+    const seen = new Map();
+    h.members.forEach(c => {
+      const k = firstKey(c.first) + '|' + key(c.last);
+      if (seen.has(k)) { const o = seen.get(k); const keepNew = !o.email && c.email; const dup = keepNew ? o : c; dup.issues.push('duplicate'); dup.dupOf = (keepNew ? c : o).id; if (keepNew) seen.set(k, c); }
+      else seen.set(k, c);
+    });
+  });
+  const live = c => !c.issues.some(i => ISSUE[i].kind === 'excluded');
+  // Email checks across the whole book.
+  const byEmail = new Map();
+  ctx.contacts.filter(live).forEach(c => {
+    if (!c.email) { c.issues.push('no_email'); return; }
+    if (!EMAIL.test(c.email) || /\.\./.test(c.email)) { c.issues.push('bad_email'); return; }
+    if (!byEmail.has(c.email)) byEmail.set(c.email, []); byEmail.get(c.email).push(c);
+  });
+  byEmail.forEach(list => {
+    if (list.length < 2) return;
+    const hhs = new Set(list.map(c => key(c.household)));
+    if (hhs.size > 1) { list.forEach(c => { c.issues.push('shared_email_other'); c.sharedWith = list.filter(x => x !== c).map(x => x.id); }); return; }
+    const primary = list.find(c => /head|primary|client 1/i.test(c.role)) || list[0];
+    list.filter(c => c !== primary).forEach(c => { c.issues.push('shared_email_household'); c.sharedWith = [primary.id]; });
+  });
+  ctx.contacts.filter(live).forEach(c => { if (!c.mobile) c.issues.push('no_mobile'); });
+
+  // Portfolio candidates for each client household.
+  ctx.households.forEach(h => {
+    const firsts = h.members.map(c => firstKey(c.first));
+    h.candidates = ctx.portfolios.map(p => {
+      const surname = [...h.words].some(w => w.length >= 3 && p.words.has(w));
+      if (!surname) return null;
+      const firstHit = firsts.some(f => f.length >= 2 && [...p.words].some(w => firstKey(w) === f));
+      const nameEq = !!h.core && h.core === p.core;
+      return { id: p.id, name: p.name, advisor: p.advisor, rep: p.rep, value: p.value, score: 1 + (firstHit ? 2 : 0) + (nameEq ? 2 : 0), firstHit, nameEq };
+    }).filter(Boolean).sort((a, b) => b.score - a.score || b.value - a.value);
+    const c = h.candidates;
+    h.codeMatch = c.length && c[0].score >= 3 && (c.length === 1 || c[1].score < c[0].score) ? c[0].id : '';
+    if (!h.codeMatch && c.length === 1 && c[0].score >= 2) h.codeMatch = c[0].id;
+  });
+  // A portfolio household claimed by two CRM households by code is ambiguous for both.
+  const claims = {}; ctx.households.forEach(h => { if (!h.isClient) h.codeMatch = ''; if (h.codeMatch) (claims[h.codeMatch] = claims[h.codeMatch] || []).push(h); });
+  Object.values(claims).forEach(l => { if (l.length > 1) l.forEach(h => { h.codeMatch = ''; }); });
+  ctx.households.forEach(h => {
+    h.crmAdvisor = findAdvisor(ctx, h.crmAdvisorName);
+    h.suggest = h.crmAdvisor ? '' : closestAdvisor(ctx, h.crmAdvisorName);
+  });
+}
+function mode(arr) { const m = {}; arr.forEach(x => (m[x] = (m[x] || 0) + 1)); return Object.keys(m).sort((a, b) => m[b] - m[a])[0]; }
+function findAdvisor(ctx, name) { const k = key(name); if (!k) return null; return ctx.advisors.find(a => key(a.name) === k) || null; }
+function lev(a, b) { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; }
+function closestAdvisor(ctx, name) { const k = key(name); if (!k) return ''; let best = '', bd = 99; ctx.advisors.forEach(a => { const d = lev(k, key(a.name)); if (d < bd) { bd = d; best = a.name; } }); return bd <= 3 ? best : ''; }
+
+// ---------- Decisions from the notes, and the checks that keep them honest ----------
+// A decision must cite a note line, and that line must name what the decision is about. This is the main guard
+// against the model inventing a rule: it can only act on what the firm actually wrote down.
+const mentions = (text, name) => { const t = ' ' + clean(text, 400).toLowerCase().replace(/[^a-z0-9]/g, ' ') + ' '; return words(name).some(w => w.length >= 3 && t.includes(' ' + w + ' ')); };
+const surnameOf = h => { const l = mode(h.members.map(c => c.last)); return l || h.id; };
+
+function findHousehold(ctx, name) { const k = key(name); if (!k) return null; return ctx.households.find(h => key(h.id) === k) || null; }
+function findPortfolio(ctx, id) { const k = key(id); if (!k) return null; return ctx.portfolios.find(p => key(p.id) === k) || ctx.portfolios.find(p => key(p.name) === k) || null; }
+
+function validate(sub, ctx) {
+  sub = sub || {}; const rejected = [], d = { resolutions: [], reassign: [], holds: [], pilot: [], source: null };
+  const arr = x => Array.isArray(x) ? x.filter(y => y && typeof y === 'object') : [];
+  const lineOf = n => ctx.lines.find(l => l.line === +n);
+  const cite = (n, what) => { const l = lineOf(n); if (!l) { rejected.push(what + ': cites no note line, so it was not applied.'); return null; } return l; };
+
+  if (sub.advisor_source && typeof sub.advisor_source === 'object') {
+    const src = /port|orion|addepar|black|rep/i.test(sub.advisor_source.source) ? 'portfolio' : /crm|redtail|wealthbox|salesforce/i.test(sub.advisor_source.source) ? 'crm' : '';
+    const l = cite(sub.advisor_source.line, 'Which system to trust for advisors');
+    if (l && src && /orion|addepar|black diamond|tamarac|portfolio|rep code|redtail|wealthbox|salesforce|crm/i.test(l.text)) d.source = { source: src, line: l.line };
+    else if (l) rejected.push('Which system to trust for advisors: note line ' + l.line + ' does not say which system, so it was not applied.');
+  }
+  arr(sub.reassign).forEach(r => {
+    const to = findAdvisor(ctx, r.to_advisor), what = 'Move ' + clean(r.household || r.from_advisor, 40) + ' to ' + clean(r.to_advisor, 40);
+    if (!to) { rejected.push(what + ': "' + clean(r.to_advisor, 40) + '" is not on the advisor roster.'); return; }
+    if (to.leaving) { rejected.push(what + ': ' + to.name + ' is leaving.'); return; }
+    const l = cite(r.line, what); if (!l) return;
+    if (!mentions(l.text, to.name)) { rejected.push(what + ': note line ' + l.line + ' does not name ' + to.name + '.'); return; }
+    if (r.household) {
+      const h = findHousehold(ctx, r.household); if (!h) { rejected.push(what + ': there is no household by that name in the CRM.'); return; }
+      if (!mentions(l.text, surnameOf(h))) { rejected.push(what + ': note line ' + l.line + ' does not name the ' + surnameOf(h) + ' household.'); return; }
+      d.reassign.push({ household: h.id, to: to.name, line: l.line });
+    } else {
+      const from = findAdvisor(ctx, r.from_advisor); if (!from) { rejected.push(what + ': "' + clean(r.from_advisor, 40) + '" is not on the advisor roster.'); return; }
+      if (!mentions(l.text, from.name)) { rejected.push(what + ': note line ' + l.line + ' does not name ' + from.name + '.'); return; }
+      d.reassign.push({ from: from.name, to: to.name, line: l.line });
+    }
+  });
+  arr(sub.holds).forEach(r => {
+    const h = findHousehold(ctx, r.household), what = 'Hold ' + clean(r.household, 40);
+    if (!h) { rejected.push(what + ': there is no household by that name in the CRM.'); return; }
+    const l = cite(r.line, what); if (!l) return;
+    if (!mentions(l.text, surnameOf(h)) && !mentions(l.text, h.id)) { rejected.push(what + ': note line ' + l.line + ' does not name that household.'); return; }
+    if (!d.holds.some(x => x.household === h.id)) d.holds.push({ household: h.id, reason: clean(r.reason, 160), line: l.line });
+  });
+  arr(sub.pilot_advisors).forEach(r => {
+    const a = findAdvisor(ctx, r.advisor), what = 'Pilot with ' + clean(r.advisor, 40);
+    if (!a) { rejected.push(what + ': not on the advisor roster.'); return; }
+    const l = cite(r.line, what); if (!l) return;
+    if (!mentions(l.text, a.name)) { rejected.push(what + ': note line ' + l.line + ' does not name ' + a.name + '.'); return; }
+    if (!d.pilot.some(x => x.advisor === a.name)) d.pilot.push({ advisor: a.name, line: l.line });
+  });
+  const taken = new Set();
+  arr(sub.resolutions).forEach(r => {
+    const h = findHousehold(ctx, r.household), p = findPortfolio(ctx, r.portfolio_id), what = 'Link ' + clean(r.household, 40) + ' to ' + clean(r.portfolio_id, 40);
+    if (!h) { rejected.push(what + ': there is no household by that name in the CRM.'); return; }
+    if (!p) { rejected.push(what + ': there is no portfolio household with that id.'); return; }
+    if (h.codeMatch) { if (h.codeMatch !== p.id) rejected.push(what + ': code already linked it to ' + h.codeMatch + ' by name, so that link stands.'); return; }
+    if (taken.has(p.id) || ctx.households.some(x => x.codeMatch === p.id)) { rejected.push(what + ': ' + p.id + ' is already linked to another household.'); return; }
+    const l = cite(r.line, what); if (!l) return;
+    // The line must name the household, and must pick out this portfolio household: by its name, or by the advisor
+    // whose rep code it carries when two candidates share a name.
+    if (!mentions(l.text, surnameOf(h))) { rejected.push(what + ': note line ' + l.line + ' does not name the ' + surnameOf(h) + ' household.'); return; }
+    const isCand = h.candidates.some(c => c.id === p.id);
+    const others = h.candidates.filter(c => c.id !== p.id);
+    const lt = ' ' + l.text.toLowerCase().replace(/[^a-z0-9]/g, ' ') + ' ', pn = p.name.toLowerCase().replace(/[^a-z0-9]/g, ' ').replace(/\s+/g, ' ').trim();
+    const byName = (pn && lt.includes(' ' + pn + ' ')) || lt.includes(' ' + key(p.id) + ' ') || l.text.toLowerCase().includes(p.id.toLowerCase()) || words(p.name).filter(w => !h.words.has(w) && w.length >= 2).some(w => lt.includes(' ' + w + ' '));
+    // A same-name tiebreak by advisor also needs the CRM to agree, so a line that names two advisors cannot link the wrong one.
+    const byAdvisor = isCand && p.advisor && mentionsAdvisor(l.text, p.advisor) && !others.some(o => o.advisor === p.advisor) && (!h.crmAdvisor || h.crmAdvisor.name === p.advisor);
+    if (!isCand && !byName) { rejected.push(what + ': ' + p.id + ' (' + p.name + ') does not share a name with the household and note line ' + l.line + ' does not name it.'); return; }
+    if (isCand && others.length && !byName && !byAdvisor) { rejected.push(what + ': ' + p.id + ' is one of ' + h.candidates.length + ' look-alikes and note line ' + l.line + ' does not say which. Ask the firm.'); return; }
+    taken.add(p.id); d.resolutions.push({ household: h.id, portfolio: p.id, line: l.line });
+  });
+  return { d, rejected };
+}
+// Matches "Tom" or "Tom's" or "Becker" to Tom Becker.
+function mentionsAdvisor(text, name) { const t = ' ' + clean(text, 400).toLowerCase().replace(/'s\b/g, '').replace(/[^a-z0-9]/g, ' ') + ' '; return name.toLowerCase().split(/\s+/).some(w => w.length >= 3 && t.includes(' ' + w + ' ')); }
+
+// ---------- Applying decisions: statuses, waves, desktops, fix list ----------
+function plan(ctx, d) {
+  d = d || { resolutions: [], reassign: [], holds: [], pilot: [], source: null };
+  const res = new Map(d.resolutions.map(r => [r.household, r]));
+  const holds = new Map(d.holds.map(r => [r.household, r]));
+  const hh = ctx.households.map(h => {
+    const out = { id: h.id, surname: surnameOf(h), isClient: h.isClient, crmAdvisorName: h.crmAdvisorName, issues: [], decided: [], members: h.members.map(c => c.id) };
+    const r = res.get(h.id);
+    out.portfolio = h.codeMatch || (r ? r.portfolio : '');
+    out.portfolioBy = h.codeMatch ? 'name' : r ? 'note line ' + r.line : '';
+    if (r) out.decided.push({ what: 'Linked to ' + r.portfolio, line: r.line });
+    const p = out.portfolio ? ctx.portfolios.find(x => x.id === out.portfolio) : null;
+    out.portfolioName = p ? p.name : ''; out.value = p ? p.value : 0; out.portfolioAdvisor = p ? p.advisor : '';
+    out.candidates = h.candidates.map(c => ({ id: c.id, name: c.name, advisor: c.advisor, value: c.value }));
+    if (h.isClient) {
+      if (!p) out.issues.push(h.candidates.length ? 'ambiguous_portfolio' : 'no_portfolio');
+      // Advisor: the CRM's, the portfolio system's, or the one the notes say to trust.
+      const crm = h.crmAdvisor ? h.crmAdvisor.name : '', prt = p ? p.advisor : '';
+      let adv = '';
+      if (crm && prt && crm !== prt) {
+        if (d.source) { adv = d.source.source === 'portfolio' ? prt : crm; out.decided.push({ what: 'Advisor from the ' + (d.source.source === 'portfolio' ? 'portfolio system' : 'CRM') + ' (' + adv + ')', line: d.source.line }); out.crmFix = 'advisor'; }
+        else out.issues.push('advisor_mismatch');
+      } else if (!crm && h.crmAdvisorName && prt) {
+        if (d.source && d.source.source === 'portfolio') { adv = prt; out.decided.push({ what: 'Advisor from the portfolio system (' + prt + ')', line: d.source.line }); out.crmFix = 'advisor'; }
+        else out.issues.push('advisor_unknown');
+      } else if (!crm && !prt) { out.issues.push('advisor_unknown'); }
+      else adv = crm || prt;
+      const hr = d.reassign.find(x => x.household === h.id);
+      const a = adv ? ctx.advisors.find(x => x.name === adv) : null;
+      if (hr) { out.decided.push({ what: 'Moved to ' + hr.to, line: hr.line }); adv = hr.to; }
+      else if (a && a.leaving) {
+        const br = d.reassign.find(x => x.from === a.name);
+        if (br) { out.decided.push({ what: 'Moved from ' + a.name + ' to ' + br.to, line: br.line }); adv = br.to; }
+        else out.issues.push('advisor_leaving');
+      }
+      out.advisor = out.issues.some(i => /^advisor_/.test(i)) ? '' : adv;
+      out.suggest = h.suggest;
+      const hd = holds.get(h.id); if (hd) { out.held = { reason: hd.reason, line: hd.line }; out.decided.push({ what: 'Held' + (hd.reason ? ': ' + hd.reason : ''), line: hd.line }); }
+    }
+    return out;
+  });
+  const hById = new Map(hh.map(h => [h.id, h]));
+  const pilot = new Set(d.pilot.map(p => p.advisor));
+  const contacts = ctx.contacts.map(c => {
+    const h = hById.get(c.household) || hById.get(ctx.households.find(x => x.members.includes(c)).id);
+    const own = c.issues.slice(), kinds = own.map(i => ISSUE[i].kind);
+    let status;
+    if (kinds.includes('excluded') || !h.isClient) status = 'excluded';
+    else if (h.held) status = 'held';
+    else if (kinds.includes('blocked')) status = 'blocked';
+    else if (h.issues.length) status = 'review';
+    else status = 'ready';
+    const wave = status !== 'ready' ? '' : pilot.size ? (pilot.has(h.advisor) ? 1 : 2) : 1;
+    return { id: c.id, name: c.name, first: c.first, last: c.last, household: h.id, role: c.role, type: c.type, email: c.email, mobile: c.mobile, advisor: h.advisor || '', crmAdvisor: c.advisor, portfolio: h.portfolio, issues: own, householdIssues: h.issues.slice(), status, wave, dupOf: c.dupOf || '', sharedWith: c.sharedWith || [] };
+  });
+  hh.forEach(h => {
+    const cs = contacts.filter(c => c.household === h.id);
+    h.ready = cs.filter(c => c.status === 'ready').length; h.invitable = cs.filter(c => c.status !== 'excluded').length;
+    h.status = !h.isClient ? 'not a client' : h.held ? 'held' : h.issues.length ? 'needs a decision' : cs.some(c => c.status === 'blocked') ? (h.ready ? 'partly ready' : 'needs a fix') : 'ready';
+    h.wave = h.ready ? Math.min(...cs.filter(c => c.wave).map(c => c.wave)) : 0;
+  });
+  return { hh, contacts, d };
+}
+
+// The simple approach: import every CRM contact that has an email and invite them all, on the CRM's advisor.
+function naive(ctx, pl) {
+  const invites = ctx.contacts.filter(c => c.email);
+  const hById = new Map(pl.hh.map(h => [h.id, h]));
+  const counts = {}, kinds = [['not_client', 'are prospects, former clients or deceased'], ['minor', 'go to children under 18'], ['duplicate', 'are second invites to the same person'], ['shared', 'go to an email someone else also uses, so two people share one login'], ['bad_email', 'go to an address that is not valid'], ['advisor', 'land on a leaving, unknown or disputed advisor\'s desktop'], ['no_portfolio', 'open to an empty portfolio screen'], ['held', 'go to households the firm said to hold']];
+  kinds.forEach(k => (counts[k[0]] = 0));
+  let bad = 0;
+  invites.forEach(c => {
+    const h = ctx.households.find(x => x.members.includes(c)), ph = hById.get(h.id), f = new Set();
+    c.issues.forEach(i => { if (i === 'shared_email_household' || i === 'shared_email_other') f.add('shared'); else if (counts[i] !== undefined) f.add(i); });
+    if (c.issues.includes('shared_email_household')) { /* counted */ }
+    if (!ph.isClient && !f.has('not_client')) f.add('not_client');
+    if (ph.isClient) {
+      const crm = h.crmAdvisor; const p = ph.portfolio ? ctx.portfolios.find(x => x.id === h.codeMatch) : null;
+      if (!crm || crm.leaving || (p && p.advisor && p.advisor !== crm.name)) f.add('advisor');
+      if (!h.codeMatch) f.add('no_portfolio');
+      if (ph.held) f.add('held');
+    }
+    // A shared address: the first person keeps it, so count every holder of an address used twice.
+    f.forEach(k => counts[k]++); if (f.size) bad++;
+  });
+  return { invites: invites.length, withProblem: bad, clean: invites.length - bad, kinds: kinds.map(k => ({ id: k[0], text: k[1], n: counts[k[0]] })).filter(k => k.n) };
+}
+
+// What the firm has to fix, grouped so ops can work down it.
+function fixes(ctx, pl) {
+  const out = [], by = id => pl.contacts.find(c => c.id === id);
+  const group = (id, title, ask, items) => { if (items.length) out.push({ id, title, ask, n: items.length, items }); };
+  const cs = pl.contacts.filter(c => c.status !== 'excluded' && c.status !== 'held');
+  group('no_email', 'Add an email', 'Each client needs their own email to get an app login.', cs.filter(c => c.issues.includes('no_email')).map(c => ({ contact: c.id, name: c.name, household: c.household, detail: 'No email in the CRM' })));
+  group('bad_email', 'Fix an email that is not valid', 'These would bounce.', cs.filter(c => c.issues.includes('bad_email')).map(c => ({ contact: c.id, name: c.name, household: c.household, detail: c.email })));
+  group('shared_email_household', 'Give a spouse their own email', 'Two people cannot share one login. The first person keeps the address.', cs.filter(c => c.issues.includes('shared_email_household')).map(c => ({ contact: c.id, name: c.name, household: c.household, detail: 'Shares ' + c.email + ' with ' + by(c.sharedWith[0]).name })));
+  group('shared_email_other', 'Replace an email used in more than one household', 'Often an assistant\'s or a CPA\'s address entered by mistake.', cs.filter(c => c.issues.includes('shared_email_other')).map(c => ({ contact: c.id, name: c.name, household: c.household, detail: c.email + ' is also on ' + c.sharedWith.length + ' other contact' + (c.sharedWith.length === 1 ? '' : 's') })));
+  group('duplicate', 'Merge a duplicate contact', 'The same person is in the CRM twice. The invite goes to one record.', pl.contacts.filter(c => c.issues.includes('duplicate')).map(c => ({ contact: c.id, name: c.name, household: c.household, detail: 'Same person as ' + c.dupOf })));
+  const hs = pl.hh.filter(h => h.isClient && !h.held);
+  group('advisor', 'Confirm the advisor', 'The household cannot go on an advisor desktop until this is settled.', hs.filter(h => h.issues.some(i => /^advisor_/.test(i))).map(h => ({ household: h.id, detail: h.issues.includes('advisor_mismatch') ? 'CRM says ' + h.crmAdvisorName + ', portfolio system says ' + h.portfolioAdvisor : h.issues.includes('advisor_leaving') ? (h.crmAdvisorName || h.portfolioAdvisor) + ' is leaving and no one is named to take over' : '"' + h.crmAdvisorName + '" is not on the roster' + (h.suggest ? ' (did you mean ' + h.suggest + '?)' : '') })));
+  group('portfolio', 'Confirm the portfolio household', 'Without a link the client\'s portfolio screen is empty.', hs.filter(h => h.issues.includes('ambiguous_portfolio') || h.issues.includes('no_portfolio')).map(h => ({ household: h.id, detail: h.issues.includes('ambiguous_portfolio') ? 'Could be ' + h.candidates.map(c => c.id + ' ' + c.name + (c.advisor ? ' (' + c.advisor + ')' : '')).join(' or ') : 'No portfolio household shares a name with it. Planning-only client, or a different name in the portfolio system?' })));
+  group('crm_advisor', 'Update the advisor in the CRM', 'Settled for the app from the notes, but the CRM still disagrees and will sync back.', hs.filter(h => h.crmFix === 'advisor').map(h => ({ household: h.id, detail: 'CRM: ' + (h.crmAdvisorName || 'blank') + '. Use ' + h.advisor + (h.suggest && h.suggest === h.portfolioAdvisor ? ' (looks like a typo)' : '') })));
+  return out;
+}
+
+function desktops(ctx, pl) {
+  return ctx.advisors.map(a => {
+    const hs = pl.hh.filter(h => h.isClient && h.advisor === a.name && !h.held);
+    const cs = pl.contacts.filter(c => c.advisor === a.name && c.status !== 'excluded' && c.status !== 'held');
+    return { advisor: a.name, rep: a.rep, status: a.status, leaving: a.leaving, households: hs.length, clients: cs.length, ready: cs.filter(c => c.status === 'ready').length, value: hs.reduce((s, h) => s + h.value, 0), pilot: pl.d.pilot.some(p => p.advisor === a.name) };
+  });
+}
+
+function summarize(ctx, pl) {
+  const cl = pl.contacts.filter(c => c.status !== 'excluded'), n = s => pl.contacts.filter(c => c.status === s).length;
+  const hs = pl.hh.filter(h => h.isClient);
+  const valueOf = list => list.reduce((s, h) => s + h.value, 0);
+  return {
+    contacts: ctx.contacts.length, households: ctx.households.length, clientHouseholds: hs.length, clients: cl.length,
+    ready: n('ready'), blocked: n('blocked'), review: n('review'), held: n('held'), excluded: n('excluded'),
+    wave1: pl.contacts.filter(c => c.wave === 1).length, wave2: pl.contacts.filter(c => c.wave === 2).length,
+    readyHouseholds: hs.filter(h => h.ready).length, decisionHouseholds: hs.filter(h => !h.held && h.issues.length).length, heldHouseholds: hs.filter(h => h.held).length,
+    linked: hs.filter(h => h.portfolio).length, linkedByNotes: hs.filter(h => h.portfolio && h.portfolioBy !== 'name').length,
+    aum: valueOf(ctx.portfolios), aumReady: valueOf(hs.filter(h => h.ready)), aumLinked: valueOf(hs.filter(h => h.portfolio)),
+    noMobile: pl.contacts.filter(c => c.status === 'ready' && c.issues.includes('no_mobile')).length,
+    portfolioUnlinked: ctx.portfolios.filter(p => !pl.hh.some(h => h.portfolio === p.id)).map(p => ({ id: p.id, name: p.name, value: p.value, advisor: p.advisor })),
+  };
+}
+
+// Numbers the model may use: everything in the notes and everything code computed for this plan.
+function tokens(s, raw) {
+  const out = []; const re = /(\$)?\s?(\d[\d,]*(?:\.\d+)?)\s*(%|percent\b|k\b|m\b|mm\b|million\b|thousand\b|b\b|billion\b)?/gi; let m;
+  while ((m = re.exec(String(s)))) {
+    let v = +m[2].replace(/,/g, ''); if (!isFinite(v)) continue; const u = (m[3] || '').toLowerCase();
+    if (/^(k|thousand)$/.test(u)) v *= 1e3; else if (/^(m|mm|million)$/.test(u)) v *= 1e6; else if (/^(b|billion)$/.test(u)) v *= 1e9;
+    v = Math.round(v * 100) / 100;
+    const canon = u === '%' || u === 'percent' ? v + '%' : m[1] || (u && u !== '%') ? '$' + v : String(v);
+    out.push(raw ? { canon, raw: m[0].trim() } : canon);
+  }
+  return out;
+}
+function allowedNumbers(ctx, r) {
+  const set = new Set(); for (let i = 0; i <= 10; i++) set.add(String(i));
+  const add = s => tokens(s).forEach(t => { set.add(t); set.add(t.replace(/[$%]/g, '')); });
+  ctx.lines.forEach(l => add(l.text)); add(dlabel(ctx.asOf) + ' ' + ctx.asOf); ctx.portfolios.forEach(p => add(p.id + ' ' + money(p.value)));
+  if (r) {
+    const m = r.metrics; Object.keys(m).forEach(k => { if (typeof m[k] === 'number') { add(String(m[k])); add(money(m[k])); } });
+    add(money(m.aumReady) + ' ' + money(m.aum) + ' ' + Math.round(100 * m.aumReady / (m.aum || 1)) + '%');
+    add(r.naive.invites + ' ' + r.naive.withProblem + ' ' + r.naive.clean + ' ' + r.naive.kinds.map(k => k.n).join(' '));
+    r.fixes.forEach(f => add(String(f.n))); r.desktops.forEach(x => add(x.households + ' ' + x.clients + ' ' + x.ready + ' ' + money(x.value)));
+    r.households.forEach(h => add(money(h.value) + ' ' + h.ready + ' ' + (h.portfolio || '')));
+  }
+  return set;
+}
+const invented = (text, set) => tokens(text, true).filter(t => !set.has(t.canon)).map(t => t.raw);
+
+// Rule-only reading for data the model has not read: no decisions from the notes.
+const NONE = { resolutions: [], reassign: [], holds: [], pilot_advisors: [] };
+
+function build(ctx, sub, source) {
+  sub = sub || {};
+  const v = validate(sub, ctx), pl = plan(ctx, v.d);
+  const r = {
+    source, firm: ctx.firm, asOf: ctx.asOf, rejected: v.rejected.slice(),
+    decisions: decisionList(ctx, v.d), households: pl.hh, contacts: pl.contacts, metrics: summarize(ctx, pl),
+    desktops: desktops(ctx, pl), fixes: fixes(ctx, pl), problems: ctx.problems,
+  };
+  r.naive = naive(ctx, pl);
+  // Without the notes, for comparison.
+  r.codeOnly = summarize(ctx, plan(ctx, null));
+  const ok = allowedNumbers(ctx, r);
+  const txt = (s, n, what) => { s = clean(s, n); const bad = s ? invented(s, ok) : []; if (bad.length) { r.rejected.push('The ' + what + ' used numbers not in the data (' + bad.join(', ') + '), so it was dropped.'); return ''; } return s; };
+  r.summary = txt(sub.summary, 500, 'summary'); r.emailIntro = txt(sub.email_intro, 500, 'email opening');
+  r.questions = (Array.isArray(sub.questions) ? sub.questions : []).slice(0, 8).map(q => typeof q === 'object' && q ? { question: clean(q.question, 300), lines: lineList(ctx, q.lines != null ? q.lines : q.line) } : { question: clean(q, 300), lines: [] })
+    .filter(q => q.question).filter(q => { const bad = invented(q.question, ok); if (bad.length) r.rejected.push('A question used numbers not in the data (' + bad.join(', ') + '), so it was dropped.'); return !bad.length; });
+  ctx.problems.slice(0, 3).forEach(p => r.questions.push({ question: p + ' Can the firm send a clean export?', lines: [], from: 'data' }));
+  r.gate = gate(r);
+  r.planText = planText(ctx, r); r.email = emailText(ctx, r); r.fixCsv = fixCsv(r); r.importCsv = importCsv(r);
+  return r;
+}
+const lineList = (ctx, a) => (Array.isArray(a) ? a : a == null ? [] : [a]).map(n => +n).filter(n => ctx.lines.some(l => l.line === n));
+function decisionList(ctx, d) {
+  const t = n => (ctx.lines.find(l => l.line === n) || {}).text || '';
+  const out = [];
+  if (d.source) out.push({ kind: 'source', text: 'When the CRM and portfolio system disagree on the advisor, use the ' + (d.source.source === 'portfolio' ? 'portfolio system' : 'CRM'), line: d.source.line, note: t(d.source.line) });
+  d.reassign.forEach(r => out.push({ kind: 'reassign', text: r.household ? 'Move ' + r.household + ' to ' + r.to : 'Move ' + r.from + '\'s households to ' + r.to, line: r.line, note: t(r.line) }));
+  d.holds.forEach(r => out.push({ kind: 'hold', text: 'Hold ' + r.household + (r.reason ? ': ' + r.reason : ''), line: r.line, note: t(r.line) }));
+  d.resolutions.forEach(r => out.push({ kind: 'link', text: 'Link ' + r.household + ' to ' + r.portfolio + ' ' + ((ctx.portfolios.find(p => p.id === r.portfolio) || {}).name || ''), line: r.line, note: t(r.line) }));
+  if (d.pilot.length) out.push({ kind: 'pilot', text: 'Wave 1 is ' + d.pilot.map(p => p.advisor).join(' and ') + '\'s clients', line: d.pilot[0].line, note: t(d.pilot[0].line) });
+  return out;
+}
+function gate(r) {
+  const m = r.metrics, open = r.fixes.filter(f => f.id !== 'crm_advisor').reduce((s, f) => s + f.n, 0);
+  return { ready: m.wave1 > 0, wave1: m.wave1, openFixes: open, text: m.wave1 ? plural(m.wave1, 'client') + ' can be invited in wave 1' + (open ? ' while the firm works through ' + plural(open, 'fix', 'fixes') : '') + '.' : 'No client is ready to invite yet.' };
+}
+function base(ctx) { return ctx.isSample && S.READING && Object.keys(S.READING).length ? build(ctx, S.READING, 'sample') : build(ctx, NONE, 'rules'); }
+
+// ---------- Text outputs ----------
+function planText(ctx, r) {
+  const m = r.metrics, L = [];
+  L.push('Client import pre-flight: ' + r.firm + ', ' + dlabel(r.asOf));
+  L.push('');
+  L.push('Ready to invite: ' + m.ready + ' of ' + m.clients + ' clients in ' + plural(m.readyHouseholds, 'household') + ' (' + money(m.aumReady) + ' of ' + money(m.aum) + ' in assets).');
+  L.push('Wave 1: ' + m.wave1 + '. Wave 2: ' + m.wave2 + '. Held: ' + m.held + '. Waiting on a fix: ' + m.blocked + '. Waiting on a decision: ' + m.review + '.');
+  L.push('A plain import of everyone with an email would send ' + r.naive.invites + ' invites, and ' + r.naive.withProblem + ' of them have a problem.');
+  if (r.summary) { L.push(''); L.push(r.summary); }
+  if (r.decisions.length) { L.push(''); L.push('Applied from the kickoff notes'); r.decisions.forEach(d => L.push('- ' + d.text + ' (line ' + d.line + ')')); }
+  L.push(''); L.push('Advisor desktops');
+  r.desktops.forEach(x => L.push('- ' + x.advisor + (x.leaving ? ' (leaving)' : '') + (x.pilot ? ' [wave 1]' : '') + ': ' + plural(x.households, 'household') + ', ' + x.ready + ' of ' + plural(x.clients, 'client') + ' ready, ' + money(x.value)));
+  if (r.fixes.length) { L.push(''); L.push('Fix list for the firm'); r.fixes.forEach(f => { L.push(f.title + ' (' + f.n + ')'); f.items.slice(0, 12).forEach(i => L.push('  - ' + (i.name ? i.name + ', ' : '') + i.household + ': ' + i.detail)); if (f.items.length > 12) L.push('  - and ' + (f.items.length - 12) + ' more'); }); }
+  if (m.portfolioUnlinked.length) { L.push(''); L.push('Portfolio households with no CRM household'); m.portfolioUnlinked.forEach(p => L.push('- ' + p.id + ' ' + p.name + ', ' + money(p.value))); }
+  if (r.questions.length) { L.push(''); L.push('Questions for the firm'); r.questions.forEach((q, i) => L.push((i + 1) + '. ' + q.question)); }
+  return L.join('\n') + '\n';
+}
+function emailText(ctx, r) {
+  const m = r.metrics, L = ['Subject: Client import check before invites go out', '', 'Hi,', ''];
+  L.push(r.emailIntro || 'I ran your CRM and portfolio exports through our pre-import check. Here is where things stand before any client gets an invite.');
+  L.push('');
+  L.push('- ' + m.ready + ' of ' + m.clients + ' clients are ready to invite' + (m.wave2 ? ', ' + m.wave1 + ' of them in the first wave' : '') + '.');
+  const nf = r.fixes.filter(f => f.id !== 'crm_advisor' && f.id !== 'advisor' && f.id !== 'portfolio');
+  if (nf.length) L.push('- ' + plural(nf.reduce((s, f) => s + f.n, 0), 'contact needs', 'contacts need') + ' a fix in the CRM: ' + nf.map(f => f.title.toLowerCase() + ' (' + f.n + ')').join(', ') + '.');
+  const dec = r.fixes.filter(f => f.id === 'advisor' || f.id === 'portfolio');
+  if (dec.length) L.push('- ' + plural(dec.reduce((s, f) => s + f.n, 0), 'household needs', 'households need') + ' a decision from you: ' + dec.map(f => f.title.toLowerCase() + ' (' + f.n + ')').join(', ') + '.');
+  const crm = r.fixes.find(f => f.id === 'crm_advisor'); if (crm) L.push('- ' + plural(crm.n, 'household has', 'households have') + ' a different advisor in the CRM than the one we are using. Updating the CRM keeps the two-way sync from switching them back.');
+  if (r.questions.length) { L.push(''); L.push('A few questions:'); r.questions.slice(0, 5).forEach((q, i) => L.push((i + 1) + '. ' + q.question)); }
+  L.push(''); L.push('The attached fix list has one row per record. Send it back with the changes and I will rerun the check.');
+  return L.join('\n') + '\n';
+}
+const csvCell = v => { const s = String(v == null ? '' : v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+function fixCsv(r) { const rows = [['Fix', 'Contact ID', 'Name', 'Household', 'Detail', 'Corrected value']]; r.fixes.forEach(f => f.items.forEach(i => rows.push([f.title, i.contact || '', i.name || '', i.household, i.detail, '']))); return rows.map(x => x.map(csvCell).join(',')).join('\n') + '\n'; }
+function importCsv(r) { const rows = [['Wave', 'Contact ID', 'First Name', 'Last Name', 'Email', 'Mobile', 'Household', 'Advisor', 'Portfolio Household ID']]; r.contacts.filter(c => c.status === 'ready').sort((a, b) => a.wave - b.wave || (a.advisor < b.advisor ? -1 : a.advisor > b.advisor ? 1 : 0) || (a.household < b.household ? -1 : 1)).forEach(c => rows.push([c.wave, c.id, c.first, c.last, c.email, c.mobile, c.household, c.advisor, c.portfolio])); return rows.map(x => x.map(csvCell).join(',')).join('\n') + '\n'; }
+
+module.exports = { ISSUE, NONE, clean, key, dlabel, money, splitCSV, words, firstKey, prepare, validate, plan, naive, fixes, build, base, tokens, invented, allowedNumbers, mentions, mentionsAdvisor };
+
+;return module.exports})();
+
+const D=DOMAIN,S=SAMPLE,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let api=((window.APP_CONFIG||{}).apiBase||'').replace(/\/$/,''),info=null,R=null;
+const body=()=>({crm:$('crm').value,portfolio:$('port').value,advisors:$('adv').value,notes:$('notes').value,firm:$('firm').value,asOf:$('asof').value});
+function local(){const p=D.prepare(body());if(p.error){msg(p.error);return null}return D.base(p.ctx)}
+function msg(t){const m=$('amsg');m.textContent=t||'';m.style.display=t?'block':'none'}
+function modeText(r,extra){const s=r.source;return (s==='agent'?'The agent read the notes'+(extra?' ('+extra+')':'')+'. ':s==='sample'?'Showing a stored agent reading of the sample notes. Connect a backend with a model key to run the agent live. ':'Code checks only. The notes are read when a model key is set. ')+(r.note||'')}
+const ST={ready:['ready','Ready'],'partly ready':['ready','Partly ready'],'needs a fix':['fix','Needs a fix'],'needs a decision':['decision','Needs a decision'],held:['held','Held']};
+function paint(r,mode){R=r;const m=r.metrics,c=r.codeOnly,nv=r.naive;
+ $('nums').innerHTML=[[m.ready+'/'+m.clients,'clients ready to invite'],[m.wave1,'in wave 1'],[D.money(m.aumReady),'of '+D.money(m.aum)+' linked and ready'],[nv.withProblem+'/'+nv.invites,'plain-import invites with a problem','r']].map(x=>'<div><b class="'+(x[2]||'')+'">'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join('');
+ $('gatesub').textContent=r.firm+', '+D.dlabel(r.asOf)+'. '+(r.summary||r.gate.text);
+ $('cmp').innerHTML='<div><h3>Import everyone with an email</h3><b class="r">'+nv.withProblem+' of '+nv.invites+'</b><p>invites have a problem</p><ul>'+nv.kinds.map(k=>'<li>'+k.n+' '+esc(k.text)+'</li>').join('')+'</ul></div>'
+  +'<div><h3>Code checks only</h3><b>'+c.ready+'</b><p>clients ready, '+D.money(c.aumReady)+' in assets</p><ul><li>'+c.decisionHouseholds+' households wait on a decision</li><li>'+c.blocked+' clients wait on a CRM fix</li><li>Nothing held, no pilot wave</li></ul></div>'
+  +'<div class="win"><h3>Checks plus the notes</h3><b class="g">'+m.ready+'</b><p>clients ready, '+D.money(m.aumReady)+' in assets</p><ul><li>'+m.wave1+' in wave 1, '+m.wave2+' in wave 2</li><li>'+m.held+' held, as the firm asked</li><li>'+m.decisionHouseholds+' households still need the firm</li></ul></div>';
+ $('decs').innerHTML=r.decisions.map(d=>'<div class="dec"><span class="ln">line '+d.line+'</span><b>'+esc(d.text)+'</b><q>'+esc(d.note)+'</q></div>').join('')||'<p class="small">No decisions yet. The agent makes these from your notes when a model key is set.</p>';
+ $('desk').innerHTML='<thead><tr><th>Advisor</th><th class="n">Households</th><th class="n">Ready</th><th class="n">Assets</th></tr></thead><tbody>'+r.desktops.map(x=>'<tr><td>'+esc(x.advisor)+(x.pilot?' <span class="tag urgent">wave 1</span>':'')+(x.leaving?' <span class="small">'+esc(x.status)+'</span>':'')+'</td><td class="n">'+x.households+'</td><td class="n">'+x.ready+' / '+x.clients+'</td><td class="n">'+D.money(x.value)+'</td></tr>').join('')+'</tbody>';
+ $('fixes').innerHTML=r.fixes.map(f=>'<details class="fx"><summary>'+esc(f.title)+'<span>'+f.n+'</span></summary><p>'+esc(f.ask)+'</p><ul>'+f.items.map(i=>'<li>'+(i.name?'<b>'+esc(i.name)+'</b>, ':'')+esc(i.household)+': '+esc(i.detail)+'</li>').join('')+'</ul></details>').join('')||'<p class="small">Nothing to fix.</p>';
+ paintHH();
+ $('email').textContent=r.email;
+ $('qs').innerHTML=r.questions.map(q=>'<li>'+esc(q.question)+(q.lines&&q.lines.length?' <span class="m">line '+q.lines.join(', ')+'</span>':'')+'</li>').join('')||'<li class="small" style="list-style:none">None yet. The agent writes these from your notes.</li>';
+ const rj=r.rejected.map(x=>'<li>'+esc(x)+'</li>').join(''),pb=r.problems.map(x=>'<li>'+esc(x)+'</li>').join('');
+ $('rej').innerHTML=(rj?'<p class="lbl">Dropped ('+r.rejected.length+')</p><ul class="ql">'+rj+'</ul>':'<p class="small">Nothing dropped.</p>')+(pb?'<p class="lbl">In the files</p><ul class="ql">'+pb+'</ul>':'');
+ $('mode').textContent=mode||modeText(r)}
+function paintHH(){const f=$('hfilter').value,rows=R.households.filter(h=>h.isClient&&(f==='all'||(f==='ready'?h.status==='ready':f==='held'?h.status==='held':h.status!=='ready'&&h.status!=='held')));
+ $('hh').innerHTML='<thead><tr><th>Household</th><th>Advisor</th><th>Portfolio</th><th class="n">Ready</th><th>Status</th></tr></thead><tbody>'+rows.map(h=>{const s=ST[h.status]||['',h.status];const why=h.issues.map(i=>D.ISSUE[i].label).concat(R.contacts.filter(c=>c.household===h.id&&c.status==='blocked').map(c=>c.first+': '+c.issues.filter(i=>D.ISSUE[i].kind==='blocked').map(i=>D.ISSUE[i].label.toLowerCase()).join(', ')));
+  return '<tr><td>'+esc(h.id)+(why.length?'<div class="small">'+esc(why.join('; '))+'</div>':'')+'</td><td>'+esc(h.advisor||h.crmAdvisorName||'')+'</td><td class="small">'+esc(h.portfolio?h.portfolio+(h.portfolioBy!=='name'?' ('+h.portfolioBy+')':''):'none')+'</td><td class="n">'+h.ready+' / '+h.invitable+'</td><td><span class="st '+s[0]+'">'+esc(s[1])+'</span></td></tr>'}).join('')+'</tbody>'}
+$('hfilter').onchange=()=>R&&paintHH();
+const save=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+const copy=(t,b)=>{navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1200)})};
+$('cpemail').onclick=e=>copy(R.email,e.target);$('cpplan').onclick=e=>copy(R.planText,e.target);
+$('dlfix').onclick=()=>save('fix-list-'+R.asOf+'.csv',R.fixCsv,'text/csv');$('dlimp').onclick=()=>save('invite-import-'+R.asOf+'.csv',R.importCsv,'text/csv');$('dlplan').onclick=()=>save('import-plan-'+R.asOf+'.txt',R.planText,'text/plain');
+const upload=(inp,ta)=>{$(inp).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$(ta).value=rd.result;msg('')};rd.readAsText(f)}};upload('fcrm','crm');upload('fport','port');
+function sample(){$('crm').value=S.CRM;$('port').value=S.PORTFOLIO;$('adv').value=S.ADVISORS;$('notes').value=S.NOTES;$('firm').value=S.FIRM;$('asof').value=S.AS_OF}
+$('reset').onclick=()=>{sample();msg('');$('steps').innerHTML='';const r=local();if(r)paint(r)};
+async function ping(){if(!api&&location.protocol==='file:')return;try{const r=await fetch(api+'/api/agent');info=r.ok?await r.json():null}catch(e){info=null}
+ $('code').style.display=info&&info.enabled&&info.needsCode?'block':'none';$('run').textContent=info&&info.enabled?'Run with the agent':'Run the check';if(info&&info.enabled)$('mode').textContent='Agent ready: '+info.provider+' / '+info.model+'.'}
+$('conbtn').onclick=()=>{api=$('apiurl').value.trim().replace(/\/$/,'');ping()};
+$('run').onclick=async()=>{msg('');const r0=local();if(!r0)return;if(!(info&&info.enabled)){paint(r0);return}
+ const b=$('run');b.disabled=true;$('steps').innerHTML='<li>The agent is reading the checks and the notes</li>';
+ try{const res=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(body(),{code:$('code').value}))});const j=await res.json();
+  if(!res.ok){msg(j.error||('The server answered '+res.status));$('steps').innerHTML='';return}
+  if(j.error)msg('The agent failed ('+j.error+'), so this is the result without it.');
+  $('steps').innerHTML=(j.trace||[]).map(t=>'<li>'+esc(t.note)+'</li>').join('');paint(j.result,modeText(j.result,j.model))}
+ catch(e){msg('Could not reach the backend: '+e.message);$('steps').innerHTML=''}finally{b.disabled=false}};
+sample();paint(local());ping();
+</script></div></body></html>

@@ -1,0 +1,112 @@
+Account ID,Account Name,Household ID,Household Name,Registration,Rep Code,Market Value
+A-50001,"Okafor Joint",HH-1001,"Okafor Household","James Okafor & Ada Okafor JTWROS",RR01,1346500
+A-50002,"James IRA",HH-1001,"Okafor Household","James Okafor IRA",RR01,1348200
+A-50003,"Haddad Joint",HH-1002,"Haddad Family","Omar Haddad & Leila Haddad JTWROS",TB02,269700
+A-50004,"Omar IRA",HH-1002,"Haddad Family","Omar Haddad IRA",TB02,271400
+A-50005,"Leila Roth",HH-1002,"Haddad Family","Leila Haddad Roth IRA",TB02,273100
+A-50006,"Sullivan Joint",HH-1003,"Sullivan Household","Daniel Sullivan & Claire Sullivan JTWROS",MH04,246000
+A-50007,"Daniel IRA",HH-1003,"Sullivan Household","Daniel Sullivan IRA",MH04,247700
+A-50008,"Moreau Joint",HH-1004,"Moreau Family","Luc Moreau & Katherine Moreau JTWROS",LO05,709700
+A-50009,"Luc IRA",HH-1004,"Moreau Family","Luc Moreau IRA",LO05,711400
+A-50010,"Katherine Roth",HH-1004,"Moreau Family","Katherine Moreau Roth IRA",LO05,713100
+A-50011,"Fischer Joint",HH-1005,"Fischer Household","Stefan Fischer & Greta Fischer JTWROS",RR01,447500
+A-50012,"Stefan IRA",HH-1005,"Fischer Household","Stefan Fischer IRA",RR01,449200
+A-50013,"Albright Joint",HH-1006,"Albright Family","Grant Albright & Joan Albright JTWROS",TB02,632300
+A-50014,"Grant IRA",HH-1006,"Albright Family","Grant Albright IRA",TB02,634000
+A-50015,"Joan Roth",HH-1006,"Albright Family","Joan Albright Roth IRA",TB02,635700
+A-50016,"Benedetti Joint",HH-1007,"Benedetti Household","Paolo Benedetti & Lucia Benedetti JTWROS",DW03,320000
+A-50017,"Paolo IRA",HH-1007,"Benedetti Household","Paolo Benedetti IRA",DW03,321700
+A-50018,"Carrow Individual",HH-1008,"Carrow Family","Reid Carrow Individual",MH04,1563500
+A-50019,"Reid IRA",HH-1008,"Carrow Family","Reid Carrow IRA",MH04,1565200
+A-50020,"Delgado Joint",HH-1009,"Delgado Household","Mateo Delgado & Rosa Delgado JTWROS",MH04,242500
+A-50021,"Mateo IRA",HH-1009,"Delgado Household","Mateo Delgado IRA",MH04,244200
+A-50022,"Ellison Joint",HH-1010,"Ellison Family","Curtis Ellison & Mara Ellison JTWROS",TB02,363000
+A-50023,"Curtis IRA",HH-1010,"Ellison Family","Curtis Ellison IRA",TB02,364700
+A-50024,"Mara Roth",HH-1010,"Ellison Family","Mara Ellison Roth IRA",TB02,366400
+A-50025,"Forsyth Joint",HH-1011,"Forsyth Household","Ian Forsyth & Heather Forsyth JTWROS",RR01,301500
+A-50026,"Ian IRA",HH-1011,"Forsyth Household","Ian Forsyth IRA",RR01,303200
+A-50027,"Garrity Joint",HH-1012,"Garrity Family","Neil Garrity & Bridget Garrity JTWROS",TB02,863700
+A-50028,"Neil IRA",HH-1012,"Garrity Family","Neil Garrity IRA",TB02,865400
+A-50029,"Bridget Roth",HH-1012,"Garrity Family","Bridget Garrity Roth IRA",TB02,867100
+A-50030,"Halvorsen Individual",HH-1013,"Halvorsen Household","Anders Halvorsen Individual",MH04,263500
+A-50031,"Anders IRA",HH-1013,"Halvorsen Household","Anders Halvorsen IRA",MH04,265200
+A-50032,"Iverson Joint",HH-1014,"Iverson Family","Karl Iverson & Marta Iverson JTWROS",LO05,493700
+A-50033,"Karl IRA",HH-1014,"Iverson Family","Karl Iverson IRA",LO05,495400
+A-50034,"Marta Roth",HH-1014,"Iverson Family","Marta Iverson Roth IRA",LO05,497100
+A-50035,"Jaramillo Joint",HH-1015,"Jaramillo Household","Diego Jaramillo & Elena Jaramillo JTWROS",RR01,414500
+A-50036,"Diego IRA",HH-1015,"Jaramillo Household","Diego Jaramillo IRA",RR01,416200
+A-50037,"Kowalczyk Joint",HH-1016,"Kowalczyk Family","Piotr Kowalczyk & Agata Kowalczyk JTWROS",TB02,644000
+A-50038,"Piotr IRA",HH-1016,"Kowalczyk Family","Piotr Kowalczyk IRA",TB02,645700
+A-50039,"Agata Roth",HH-1016,"Kowalczyk Family","Agata Kowalczyk Roth IRA",TB02,647400
+A-50040,"Lachance Joint",HH-1017,"Lachance Household","Andre Lachance & Celine Lachance JTWROS",DW03,898000
+A-50041,"Andre IRA",HH-1017,"Lachance Household","Andre Lachance IRA",DW03,899700
+A-50042,"Mbeki Individual",HH-1018,"Mbeki Family","Sipho Mbeki Individual",MH04,398000
+A-50043,"Sipho IRA",HH-1018,"Mbeki Family","Sipho Mbeki IRA",MH04,399700
+A-50044,"Nakamura Joint",HH-1019,"Nakamura Household","Kenji Nakamura & Yumi Nakamura JTWROS",MH04,1725000
+A-50045,"Kenji IRA",HH-1019,"Nakamura Household","Kenji Nakamura IRA",MH04,1726700
+A-50046,"Ostrowski Joint",HH-1020,"Ostrowski Family","Marek Ostrowski & Zofia Ostrowski JTWROS",TB02,383300
+A-50047,"Marek IRA",HH-1020,"Ostrowski Family","Marek Ostrowski IRA",TB02,385000
+A-50048,"Zofia Roth",HH-1020,"Ostrowski Family","Zofia Ostrowski Roth IRA",TB02,386700
+A-50049,"Pennington Joint",HH-1021,"Pennington Household","Hugh Pennington & Harriet Pennington JTWROS",RR01,1287500
+A-50050,"Hugh IRA",HH-1021,"Pennington Household","Hugh Pennington IRA",RR01,1289200
+A-50051,"Quintero Joint",HH-1022,"Quintero Family","Rafael Quintero & Paloma Quintero JTWROS",TB02,345000
+A-50052,"Rafael IRA",HH-1022,"Quintero Family","Rafael Quintero IRA",TB02,346700
+A-50053,"Paloma Roth",HH-1022,"Quintero Family","Paloma Quintero Roth IRA",TB02,348400
+A-50054,"Rasmussen Individual",HH-1023,"Rasmussen Household","Soren Rasmussen Individual",MH04,677000
+A-50055,"Soren IRA",HH-1023,"Rasmussen Household","Soren Rasmussen IRA",MH04,678700
+A-50056,"Sandoval Joint",HH-1024,"Sandoval Family","Victor Sandoval & Carmen Sandoval JTWROS",LO05,95000
+A-50057,"Victor IRA",HH-1024,"Sandoval Family","Victor Sandoval IRA",LO05,96700
+A-50058,"Carmen Roth",HH-1024,"Sandoval Family","Carmen Sandoval Roth IRA",LO05,98400
+A-50059,"Thornbury Joint",HH-1025,"Thornbury Household","Graham Thornbury & Imogen Thornbury JTWROS",RR01,931500
+A-50060,"Graham IRA",HH-1025,"Thornbury Household","Graham Thornbury IRA",RR01,933200
+A-50061,"Ueda Joint",HH-1026,"Ueda Family","Hiro Ueda & Aiko Ueda JTWROS",TB02,996300
+A-50062,"Hiro IRA",HH-1026,"Ueda Family","Hiro Ueda IRA",TB02,998000
+A-50063,"Aiko Roth",HH-1026,"Ueda Family","Aiko Ueda Roth IRA",TB02,999700
+A-50064,"Vance Joint",HH-1027,"Vance Household","Wes Vance & Dahlia Vance JTWROS",DW03,1504500
+A-50065,"Wes IRA",HH-1027,"Vance Household","Wes Vance IRA",DW03,1506200
+A-50066,"Whitcombe Individual",HH-1028,"Whitcombe Family","Alistair Whitcombe Individual",MH04,416500
+A-50067,"Alistair IRA",HH-1028,"Whitcombe Family","Alistair Whitcombe IRA",MH04,418200
+A-50068,"Yarrow Joint",HH-1029,"Yarrow Household","Rowan Yarrow & Wren Yarrow JTWROS",MH04,1556000
+A-50069,"Rowan IRA",HH-1029,"Yarrow Household","Rowan Yarrow IRA",MH04,1557700
+A-50070,"Zielinski Joint",HH-1030,"Zielinski Family","Tomasz Zielinski & Ewa Zielinski JTWROS",TB02,373300
+A-50071,"Tomasz IRA",HH-1030,"Zielinski Family","Tomasz Zielinski IRA",TB02,375000
+A-50072,"Ewa Roth",HH-1030,"Zielinski Family","Ewa Zielinski Roth IRA",TB02,376700
+A-50073,"Abernathy Joint",HH-1031,"Abernathy Household","Calvin Abernathy & Nora Abernathy JTWROS",RR01,1635500
+A-50074,"Calvin IRA",HH-1031,"Abernathy Household","Calvin Abernathy IRA",RR01,1637200
+A-50075,"Bramwell Joint",HH-1032,"Bramwell Family","Brett Bramwell & Tessa Bramwell JTWROS",TB02,383300
+A-50076,"Brett IRA",HH-1032,"Bramwell Family","Brett Bramwell IRA",TB02,385000
+A-50077,"Tessa Roth",HH-1032,"Bramwell Family","Tessa Bramwell Roth IRA",TB02,386700
+A-50078,"Cardenas Individual",HH-1033,"Cardenas Household","Emilio Cardenas Individual",MH04,211000
+A-50079,"Emilio IRA",HH-1033,"Cardenas Household","Emilio Cardenas IRA",MH04,212700
+A-50080,"Dunleavy Joint",HH-1034,"Dunleavy Family","Declan Dunleavy & Maeve Dunleavy JTWROS",LO05,583700
+A-50081,"Declan IRA",HH-1034,"Dunleavy Family","Declan Dunleavy IRA",LO05,585400
+A-50082,"Maeve Roth",HH-1034,"Dunleavy Family","Maeve Dunleavy Roth IRA",LO05,587100
+A-50083,"Eriksen Joint",HH-1035,"Eriksen Household","Nils Eriksen & Sigrid Eriksen JTWROS",RR01,547000
+A-50084,"Nils IRA",HH-1035,"Eriksen Household","Nils Eriksen IRA",RR01,548700
+A-50085,"Fairbanks Joint",HH-1036,"Fairbanks Family","Russell Fairbanks & Hazel Fairbanks JTWROS",TB02,504700
+A-50086,"Russell IRA",HH-1036,"Fairbanks Family","Russell Fairbanks IRA",TB02,506400
+A-50087,"Hazel Roth",HH-1036,"Fairbanks Family","Hazel Fairbanks Roth IRA",TB02,508100
+A-50088,"Goldfarb Joint",HH-1037,"Goldfarb Household","Aaron Goldfarb & Ruth Goldfarb JTWROS",DW03,549000
+A-50089,"Aaron IRA",HH-1037,"Goldfarb Household","Aaron Goldfarb IRA",DW03,550700
+A-50090,"Hollis Individual",HH-1038,"Hollis Family","Lyle Hollis Individual",MH04,642500
+A-50091,"Lyle IRA",HH-1038,"Hollis Family","Lyle Hollis IRA",MH04,644200
+A-50092,"Inglewood Joint",HH-1039,"Inglewood Household","Owen Inglewood & Iris Inglewood JTWROS",MH04,1103500
+A-50093,"Owen IRA",HH-1039,"Inglewood Household","Owen Inglewood IRA",MH04,1105200
+A-50094,"Jessup Joint",HH-1040,"Jessup Family","Silas Jessup & Vera Jessup JTWROS",TB02,282300
+A-50095,"Silas IRA",HH-1040,"Jessup Family","Silas Jessup IRA",TB02,284000
+A-50096,"Vera Roth",HH-1040,"Jessup Family","Vera Jessup Roth IRA",TB02,285700
+A-50097,"Castellano Joint",HH-1041,"Castellano Household","Frank Castellano & Maria Castellano JTWROS",DW03,1070000
+A-50098,"Estate",HH-1041,"Castellano Household","Estate of Frank Castellano",DW03,1071700
+A-50099,"401k Plan",HH-1042,"Brennan & Sons 401k Plan","Brennan & Sons Inc 401(k) Plan",TB02,3870000
+A-50100,"Family Trust",HH-1043,"Patel Family","Patel Family Revocable Trust",TB02,2205000
+A-50101,"Joint",HH-1043,"Patel Family","Patel Joint Brokerage",TB02,2206700
+A-50102,"Roth IRA",HH-1044,"Patel Household","V. Patel Roth IRA",RR01,480000
+A-50103,"Individual",HH-1044,"Patel Household","V. Patel Individual",RR01,481700
+A-50104,"IRA",HH-1045,"Nguyen Household","Nguyen IRA",LO05,710000
+A-50105,"Trust",HH-1046,"Nguyen Family","Nguyen Family Trust",LO05,1130000
+A-50106,"Joint",HH-1046,"Nguyen Family","Nguyen Joint",LO05,1131700
+A-50107,"Holdings LLC",HH-1047,"LQ Family Holdings","LQ Family Holdings LLC",MH04,2660000
+A-50108,"Holdings Trust",HH-1047,"LQ Family Holdings","LQ Family Holdings Trust",MH04,2661700
+A-50109,"Joint",HH-1048,"Pruitt Household","Walter Pruitt & June Pruitt JTWROS",DW03,915000
+A-50110,"June IRA",HH-1048,"Pruitt Household","June Pruitt IRA",DW03,916700
+A-50111,"Trust",HH-1049,"Okonkwo Family","Chidi Okonkwo Trust",DW03,1290000

@@ -1,0 +1,118 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Client import pre-flight</title>
+<style>
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2");font-weight:500}
+@font-face{font-family:DMS;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:DMM;src:url(fonts/dm-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+:root{--bg:#14181D;--card:#1C2128;--ink:#E7EAED;--ink2:#A3ADB8;--ink3:#78838F;--line:#2C343D;--late:#F0A63A;--hot:#EF6A5B;--ok:#6FB59A;--bar:#3A4550;--ui:DMS,system-ui,sans-serif;--mono:DMM,ui-monospace,monospace}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 var(--ui)}
+button,input{font:inherit;color:inherit}button{cursor:pointer}:focus-visible{outline:2px solid var(--late);outline-offset:2px}
+.page{max-width:1240px;margin:0 auto;padding:24px 24px 56px}
+.top{display:flex;gap:28px;align-items:flex-end;flex-wrap:wrap;margin-bottom:18px}
+.title{margin:0;font:700 clamp(26px,3.4vw,38px)/1.05 var(--ui);letter-spacing:-.015em}.title small{display:block;font:400 15px/1.4 var(--ui);color:var(--ink2);letter-spacing:0;margin-top:6px;max-width:46ch}
+.nums{display:flex;gap:28px;flex-wrap:wrap;margin-left:auto}.nums div b{display:block;font:500 30px/1.05 var(--mono);letter-spacing:-.03em;font-variant-numeric:tabular-nums}.nums div b.r{color:var(--late)}.nums div span{font-size:13px;color:var(--ink2)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:18px}.card h2{margin:0 0 2px;font-size:20px;font-weight:700}.s{margin:0 0 12px;color:var(--ink2);font-size:14.5px}
+.cols{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:18px}@media(max-width:960px){.cols{grid-template-columns:1fr}.page{padding:16px 14px 40px}}
+.cols>div{min-width:0}
+.tag{display:inline-block;font:700 11px/1 var(--mono);padding:3px 5px 2px;border-radius:3px;border:1px solid var(--ink3);color:var(--ink2);margin-right:6px;vertical-align:1px}.tag.stat{border-color:var(--hot);color:var(--hot)}.tag.urgent{border-color:var(--late);color:var(--late)}
+.tt{width:100%;border-collapse:collapse;font-size:14.5px}.tt th{text-align:left;font:500 12.5px var(--ui);color:var(--ink3);padding:6px 6px;border-bottom:1px solid var(--ink3)}.tt td{padding:8px 6px;border-bottom:1px solid var(--line)}.tt .n{text-align:right;font:400 13.5px var(--mono);font-variant-numeric:tabular-nums}.tt th.n{text-align:right;font-family:var(--ui)}
+.btn{height:38px;padding:0 14px;border-radius:8px;border:1px solid var(--ink2);background:transparent}.btn.pri{background:var(--late);color:#1A1204;border-color:var(--late);font-weight:700}.btn:disabled{opacity:.5}
+.row2{display:flex;gap:8px;flex-wrap:wrap;align-items:center}input[type=text],input[type=password],input[type=number],input[type=date]{color-scheme:dark;height:38px;border:1px solid var(--ink3);background:#12161A;border-radius:8px;padding:0 10px;min-width:0;flex:1 1 160px}
+.agentmsg{display:none;margin-top:8px;background:#3A1E1B;color:#F6C3BC;padding:8px 12px;border-radius:8px;font-size:14.5px}
+#steps{list-style:none;margin:10px 0 0;padding:0;color:var(--ink2);font-size:14px}#steps li{padding:2px 0 2px 16px;position:relative}#steps li:before{content:"";position:absolute;left:2px;top:11px;width:6px;height:6px;background:var(--late);border-radius:50%}
+details.conn{margin-top:10px;color:var(--ink2);font-size:14px}details.conn summary{cursor:pointer}details .row2{margin-top:8px}.small{font-size:13px;color:var(--ink3)}
+textarea{width:100%;height:80px;background:#12161A;border:1px solid var(--ink3);border-radius:8px;font:12px var(--mono);padding:8px;color:var(--ink)}
+
+.lede{max-width:72ch}
+.lbl{font-size:13px;color:var(--ink2);margin:10px 0 4px;display:block}
+.scroll{max-height:480px;overflow:auto}
+pre.sheet{white-space:pre-wrap;font:12.5px/1.55 var(--mono);background:#12161A;border:1px solid var(--line);border-radius:8px;padding:12px;max-height:420px;overflow:auto;margin:0}
+.ql{margin:0;padding-left:20px}.ql li{margin:7px 0;font-size:14.5px}.ql .m{font:400 12px var(--mono);color:var(--ink3)}
+select{height:34px;background:#12161A;border:1px solid var(--ink3);border-radius:8px;color:var(--ink);padding:0 8px}
+.mode{font-size:13.5px;color:var(--ink2);margin-top:8px}
+textarea{height:110px}#notes{height:170px}
+.cmp{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:700px){.cmp{grid-template-columns:1fr}}
+.cmp>div{border:1px solid var(--line);border-radius:10px;padding:12px 14px;background:#181D23}.cmp>div.win{border-color:var(--ok)}
+.cmp h3{margin:0 0 4px;font-size:14px;font-weight:500;color:var(--ink2)}.cmp b{display:block;font:500 30px/1.1 var(--mono);letter-spacing:-.03em}.cmp b.r{color:var(--hot)}.cmp b.g{color:var(--ok)}
+.cmp p{margin:4px 0 0;font-size:13.5px;color:var(--ink2)}.cmp ul{margin:8px 0 0;padding-left:16px;font-size:13px;color:var(--ink2)}.cmp li{margin:2px 0}
+.dec{border-top:1px solid var(--line);padding:10px 0}.dec:first-child{border-top:0;padding-top:2px}.dec b{font-weight:500}.dec q{display:block;font-size:13.5px;color:var(--ink2);margin-top:3px;quotes:none}.dec .ln{font:500 12px var(--mono);color:var(--late);margin-right:8px}
+.fx{border-top:1px solid var(--line);padding:9px 0}.fx:first-child{border-top:0}.fx summary{cursor:pointer;font-weight:500}.fx summary span{font:500 13px var(--mono);color:var(--late);margin-left:6px}.fx p{margin:4px 0 6px;font-size:13.5px;color:var(--ink2)}.fx ul{margin:0;padding-left:18px;font-size:13.5px}.fx li{margin:3px 0}
+.st{font:500 11.5px var(--mono);padding:2px 6px;border-radius:4px;border:1px solid var(--ink3);color:var(--ink2);white-space:nowrap}.st.ready{border-color:var(--ok);color:var(--ok)}.st.fix,.st.decision{border-color:var(--late);color:var(--late)}.st.held{border-color:var(--ink3)}
+.gate{font-size:15px;margin:0 0 12px}
+</style></head><body><div class="page">
+<div class="top"><h1 class="title">Client import pre-flight<small class="lede">For the implementation lead launching a branded client app at a wealth management firm. Give it the firm's CRM export, its portfolio-system export, the advisor roster and your kickoff notes. Code checks every contact and links what it can by name; the agent reads the notes and makes the calls code can't. You get the invite waves, the import file and a fix list for the firm, before a single client gets an invite.</small></h1><div class="nums" id="nums"></div></div>
+<div class="cols"><div>
+ <div class="card"><h2>Before the invites go out</h2><p class="s" id="gatesub"></p>
+  <div class="cmp" id="cmp"></div></div>
+ <div class="card"><h2>Applied from the kickoff notes</h2><p class="s">Each decision cites the note line it rests on, and the line has to name the household or advisor. Anything else is dropped.</p><div id="decs"></div></div>
+ <div class="card"><h2>Advisor desktops</h2><p class="s">Where each household lands. Set these up before any client gets an invite.</p><table class="tt" id="desk"></table></div>
+ <div class="card"><h2>Fix list for the firm</h2><p class="s">One group per kind of fix, so ops can work down it. Download it as a sheet to send.</p><div id="fixes"></div>
+  <div class="row2" style="margin-top:10px"><button class="btn" id="dlfix">Download fix list</button></div></div>
+ <div class="card"><h2>Households</h2><div class="row2" style="margin-bottom:8px"><select id="hfilter" aria-label="Show households"><option value="open">Need a fix or decision</option><option value="all">All client households</option><option value="ready">Ready</option><option value="held">Held</option></select></div>
+  <div class="scroll"><table class="tt" id="hh"></table></div></div>
+ </div><div>
+ <div class="card"><h2>Firm data</h2><p class="s">CRM: one row per contact with first and last name, household, type, email, mobile, advisor and birth year. Portfolio: one row per account with household id and name, registration, rep code and value. Roster: advisor, email, rep code, status.</p>
+  <div class="row2"><input type="text" id="firm" placeholder="Firm name" aria-label="Firm name"><input type="date" id="asof" aria-label="As of" style="flex:0 1 150px"></div>
+  <label class="lbl" for="crm">CRM contacts CSV</label><textarea id="crm" spellcheck="false"></textarea><input type="file" id="fcrm" accept=".csv,text/csv" aria-label="Upload a CRM contacts CSV" style="margin-top:4px">
+  <label class="lbl" for="port">Portfolio accounts CSV</label><textarea id="port" spellcheck="false"></textarea><input type="file" id="fport" accept=".csv,text/csv" aria-label="Upload a portfolio accounts CSV" style="margin-top:4px">
+  <label class="lbl" for="adv">Advisor roster CSV</label><textarea id="adv" spellcheck="false" style="height:80px"></textarea>
+  <label class="lbl" for="notes">Kickoff notes, one per line</label><textarea id="notes"></textarea>
+  <div class="row2" style="margin-top:8px"><input type="password" id="code" placeholder="Access code" aria-label="Access code" autocomplete="off" style="display:none"><button class="btn pri" id="run">Run the check</button><button class="btn" id="reset">Use the sample</button></div>
+  <div class="agentmsg" id="amsg"></div><p class="mode" id="mode"></p><ul id="steps"></ul>
+  <details class="conn"><summary>Connect an agent backend</summary><div class="row2"><input type="text" id="apiurl" placeholder="https://your-worker.workers.dev" aria-label="Backend address"><button class="btn" id="conbtn">Connect</button></div></details></div>
+ <div class="card"><h2>Email to the firm</h2><p class="s">A draft for the firm's contact, to go with the fix list. Nothing is sent.</p><pre class="sheet" id="email"></pre><div class="row2" style="margin-top:8px"><button class="btn" id="cpemail">Copy</button></div></div>
+ <div class="card"><h2>Questions for the firm</h2><ol class="ql" id="qs"></ol></div>
+ <div class="card"><h2>Import file and plan</h2><p class="s">The import file holds only ready clients, wave by wave, each with the portfolio household id to link. The plan is plain text for your own notes.</p>
+  <div class="row2"><button class="btn" id="dlimp">Download import file</button><button class="btn" id="dlplan">Download plan</button><button class="btn" id="cpplan">Copy plan</button></div></div>
+ <div class="card"><h2>Checks</h2><p class="s">What the agent proposed that didn't hold up against the data or the notes, and anything odd in the files.</p><div id="rej"></div></div>
+ </div></div>
+<script src="config.js"></script>
+<script>
+/*BUNDLE*/
+const D=DOMAIN,S=SAMPLE,$=id=>document.getElementById(id),esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let api=((window.APP_CONFIG||{}).apiBase||'').replace(/\/$/,''),info=null,R=null;
+const body=()=>({crm:$('crm').value,portfolio:$('port').value,advisors:$('adv').value,notes:$('notes').value,firm:$('firm').value,asOf:$('asof').value});
+function local(){const p=D.prepare(body());if(p.error){msg(p.error);return null}return D.base(p.ctx)}
+function msg(t){const m=$('amsg');m.textContent=t||'';m.style.display=t?'block':'none'}
+function modeText(r,extra){const s=r.source;return (s==='agent'?'The agent read the notes'+(extra?' ('+extra+')':'')+'. ':s==='sample'?'Showing a stored agent reading of the sample notes. Connect a backend with a model key to run the agent live. ':'Code checks only. The notes are read when a model key is set. ')+(r.note||'')}
+const ST={ready:['ready','Ready'],'partly ready':['ready','Partly ready'],'needs a fix':['fix','Needs a fix'],'needs a decision':['decision','Needs a decision'],held:['held','Held']};
+function paint(r,mode){R=r;const m=r.metrics,c=r.codeOnly,nv=r.naive;
+ $('nums').innerHTML=[[m.ready+'/'+m.clients,'clients ready to invite'],[m.wave1,'in wave 1'],[D.money(m.aumReady),'of '+D.money(m.aum)+' linked and ready'],[nv.withProblem+'/'+nv.invites,'plain-import invites with a problem','r']].map(x=>'<div><b class="'+(x[2]||'')+'">'+esc(x[0])+'</b><span>'+esc(x[1])+'</span></div>').join('');
+ $('gatesub').textContent=r.firm+', '+D.dlabel(r.asOf)+'. '+(r.summary||r.gate.text);
+ $('cmp').innerHTML='<div><h3>Import everyone with an email</h3><b class="r">'+nv.withProblem+' of '+nv.invites+'</b><p>invites have a problem</p><ul>'+nv.kinds.map(k=>'<li>'+k.n+' '+esc(k.text)+'</li>').join('')+'</ul></div>'
+  +'<div><h3>Code checks only</h3><b>'+c.ready+'</b><p>clients ready, '+D.money(c.aumReady)+' in assets</p><ul><li>'+c.decisionHouseholds+' households wait on a decision</li><li>'+c.blocked+' clients wait on a CRM fix</li><li>Nothing held, no pilot wave</li></ul></div>'
+  +'<div class="win"><h3>Checks plus the notes</h3><b class="g">'+m.ready+'</b><p>clients ready, '+D.money(m.aumReady)+' in assets</p><ul><li>'+m.wave1+' in wave 1, '+m.wave2+' in wave 2</li><li>'+m.held+' held, as the firm asked</li><li>'+m.decisionHouseholds+' households still need the firm</li></ul></div>';
+ $('decs').innerHTML=r.decisions.map(d=>'<div class="dec"><span class="ln">line '+d.line+'</span><b>'+esc(d.text)+'</b><q>'+esc(d.note)+'</q></div>').join('')||'<p class="small">No decisions yet. The agent makes these from your notes when a model key is set.</p>';
+ $('desk').innerHTML='<thead><tr><th>Advisor</th><th class="n">Households</th><th class="n">Ready</th><th class="n">Assets</th></tr></thead><tbody>'+r.desktops.map(x=>'<tr><td>'+esc(x.advisor)+(x.pilot?' <span class="tag urgent">wave 1</span>':'')+(x.leaving?' <span class="small">'+esc(x.status)+'</span>':'')+'</td><td class="n">'+x.households+'</td><td class="n">'+x.ready+' / '+x.clients+'</td><td class="n">'+D.money(x.value)+'</td></tr>').join('')+'</tbody>';
+ $('fixes').innerHTML=r.fixes.map(f=>'<details class="fx"><summary>'+esc(f.title)+'<span>'+f.n+'</span></summary><p>'+esc(f.ask)+'</p><ul>'+f.items.map(i=>'<li>'+(i.name?'<b>'+esc(i.name)+'</b>, ':'')+esc(i.household)+': '+esc(i.detail)+'</li>').join('')+'</ul></details>').join('')||'<p class="small">Nothing to fix.</p>';
+ paintHH();
+ $('email').textContent=r.email;
+ $('qs').innerHTML=r.questions.map(q=>'<li>'+esc(q.question)+(q.lines&&q.lines.length?' <span class="m">line '+q.lines.join(', ')+'</span>':'')+'</li>').join('')||'<li class="small" style="list-style:none">None yet. The agent writes these from your notes.</li>';
+ const rj=r.rejected.map(x=>'<li>'+esc(x)+'</li>').join(''),pb=r.problems.map(x=>'<li>'+esc(x)+'</li>').join('');
+ $('rej').innerHTML=(rj?'<p class="lbl">Dropped ('+r.rejected.length+')</p><ul class="ql">'+rj+'</ul>':'<p class="small">Nothing dropped.</p>')+(pb?'<p class="lbl">In the files</p><ul class="ql">'+pb+'</ul>':'');
+ $('mode').textContent=mode||modeText(r)}
+function paintHH(){const f=$('hfilter').value,rows=R.households.filter(h=>h.isClient&&(f==='all'||(f==='ready'?h.status==='ready':f==='held'?h.status==='held':h.status!=='ready'&&h.status!=='held')));
+ $('hh').innerHTML='<thead><tr><th>Household</th><th>Advisor</th><th>Portfolio</th><th class="n">Ready</th><th>Status</th></tr></thead><tbody>'+rows.map(h=>{const s=ST[h.status]||['',h.status];const why=h.issues.map(i=>D.ISSUE[i].label).concat(R.contacts.filter(c=>c.household===h.id&&c.status==='blocked').map(c=>c.first+': '+c.issues.filter(i=>D.ISSUE[i].kind==='blocked').map(i=>D.ISSUE[i].label.toLowerCase()).join(', ')));
+  return '<tr><td>'+esc(h.id)+(why.length?'<div class="small">'+esc(why.join('; '))+'</div>':'')+'</td><td>'+esc(h.advisor||h.crmAdvisorName||'')+'</td><td class="small">'+esc(h.portfolio?h.portfolio+(h.portfolioBy!=='name'?' ('+h.portfolioBy+')':''):'none')+'</td><td class="n">'+h.ready+' / '+h.invitable+'</td><td><span class="st '+s[0]+'">'+esc(s[1])+'</span></td></tr>'}).join('')+'</tbody>'}
+$('hfilter').onchange=()=>R&&paintHH();
+const save=(name,text,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)};
+const copy=(t,b)=>{navigator.clipboard.writeText(t).then(()=>{const o=b.textContent;b.textContent='Copied';setTimeout(()=>b.textContent=o,1200)})};
+$('cpemail').onclick=e=>copy(R.email,e.target);$('cpplan').onclick=e=>copy(R.planText,e.target);
+$('dlfix').onclick=()=>save('fix-list-'+R.asOf+'.csv',R.fixCsv,'text/csv');$('dlimp').onclick=()=>save('invite-import-'+R.asOf+'.csv',R.importCsv,'text/csv');$('dlplan').onclick=()=>save('import-plan-'+R.asOf+'.txt',R.planText,'text/plain');
+const upload=(inp,ta)=>{$(inp).onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$(ta).value=rd.result;msg('')};rd.readAsText(f)}};upload('fcrm','crm');upload('fport','port');
+function sample(){$('crm').value=S.CRM;$('port').value=S.PORTFOLIO;$('adv').value=S.ADVISORS;$('notes').value=S.NOTES;$('firm').value=S.FIRM;$('asof').value=S.AS_OF}
+$('reset').onclick=()=>{sample();msg('');$('steps').innerHTML='';const r=local();if(r)paint(r)};
+async function ping(){if(!api&&location.protocol==='file:')return;try{const r=await fetch(api+'/api/agent');info=r.ok?await r.json():null}catch(e){info=null}
+ $('code').style.display=info&&info.enabled&&info.needsCode?'block':'none';$('run').textContent=info&&info.enabled?'Run with the agent':'Run the check';if(info&&info.enabled)$('mode').textContent='Agent ready: '+info.provider+' / '+info.model+'.'}
+$('conbtn').onclick=()=>{api=$('apiurl').value.trim().replace(/\/$/,'');ping()};
+$('run').onclick=async()=>{msg('');const r0=local();if(!r0)return;if(!(info&&info.enabled)){paint(r0);return}
+ const b=$('run');b.disabled=true;$('steps').innerHTML='<li>The agent is reading the checks and the notes</li>';
+ try{const res=await fetch(api+'/api/agent',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign(body(),{code:$('code').value}))});const j=await res.json();
+  if(!res.ok){msg(j.error||('The server answered '+res.status));$('steps').innerHTML='';return}
+  if(j.error)msg('The agent failed ('+j.error+'), so this is the result without it.');
+  $('steps').innerHTML=(j.trace||[]).map(t=>'<li>'+esc(t.note)+'</li>').join('');paint(j.result,modeText(j.result,j.model))}
+ catch(e){msg('Could not reach the backend: '+e.message);$('steps').innerHTML=''}finally{b.disabled=false}};
+sample();paint(local());ping();
+</script></div></body></html>
